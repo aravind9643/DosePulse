@@ -45,7 +45,7 @@ class NavigationMotionTest {
     @Test fun everyChangeOfScreenArrives() {
         val repository = (compose.activity.application as MedTrackApp).repository
         runBlocking { SampleData.meds.forEach { repository.saveMedication(it.copy(id = 0)) } }
-        ViewModelProvider(compose.activity)[MainViewModel::class.java].completeOnboarding("Asha", false)
+        ViewModelProvider(compose.activity)[MainViewModel::class.java].finishIntro("Asha", false)
         compose.waitUntilAtLeastOneExists(hasText("Medicines"), 10_000)
 
         film("tabs") { compose.onNodeWithText("Medicines").performClick() }

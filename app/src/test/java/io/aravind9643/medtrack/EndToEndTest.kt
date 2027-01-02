@@ -40,8 +40,7 @@ class EndToEndTest {
     }
 
     @Test fun firstLaunchToLoggedDoseAndBack() {
-        tap("Next")
-        tap("Start using MedTrack")
+        tap("Skip")
         tap("Add medicine")
         compose.waitUntilAtLeastOneExists(hasSetTextAction() and hasText("Name"), 10_000)
         compose.onNode(hasSetTextAction() and hasText("Name")).performTextInput("Aspirin")

@@ -12,7 +12,6 @@ data class UserPreferences(
     val refillAlertsEnabled: Boolean = true,
     val snoozeMinutes: Int = 10,
     val userName: String = "",
-    val hasCompletedOnboarding: Boolean = false,
     val autoUpdateCheck: Boolean = true
 )
 
@@ -28,7 +27,6 @@ class AppPreferences(context: Context) {
             refillAlertsEnabled = prefs.getBoolean(KEY_REFILL_ALERTS_ENABLED, true),
             snoozeMinutes = prefs.getInt(KEY_SNOOZE_MINUTES, 10),
             userName = prefs.getString(KEY_USER_NAME, "") ?: "",
-            hasCompletedOnboarding = prefs.getBoolean(KEY_ONBOARDING_DONE, false),
             autoUpdateCheck = prefs.getBoolean(KEY_AUTO_UPDATE, true)
         )
     }
@@ -70,11 +68,6 @@ class AppPreferences(context: Context) {
         _state.value = readState()
     }
 
-    fun setOnboardingCompleted(completed: Boolean) {
-        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, completed).apply()
-        _state.value = readState()
-    }
-
     fun setAutoUpdateCheck(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_AUTO_UPDATE, enabled).apply()
         _state.value = readState()
@@ -95,6 +88,5 @@ class AppPreferences(context: Context) {
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_AUTO_UPDATE = "auto_update_check"
         private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
-        private const val KEY_ONBOARDING_DONE = "has_completed_onboarding"
     }
 }

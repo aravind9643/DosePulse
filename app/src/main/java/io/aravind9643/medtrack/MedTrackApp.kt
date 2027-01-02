@@ -2,6 +2,7 @@ package io.aravind9643.medtrack
 
 import android.app.Application
 import io.aravind9643.core.lock.AppLock
+import io.aravind9643.core.ui.intro.IntroStore
 import io.aravind9643.core.ui.theme.ThemeStore
 import io.aravind9643.core.update.AppUpdater
 import io.aravind9643.medtrack.data.local.AppDatabase
@@ -24,6 +25,9 @@ class MedTrackApp : Application() {
 
     lateinit var lock: AppLock
         private set
+
+    /** Whether the tour has been seen. Raise its version when the tour teaches something new. */
+    val intro: IntroStore by lazy { IntroStore(this) }
 
     val updater: AppUpdater by lazy { AppUpdater(this, "aravind9643/medtrack-android", "MedTrack", BuildConfig.VERSION_NAME) }
 

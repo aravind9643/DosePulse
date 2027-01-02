@@ -381,21 +381,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun completeOnboarding(
+    private val _showIntro = MutableStateFlow(app.intro.shouldShow)
+    /** True while the tour shows: the first time, and when asked for again from Settings. */
+    val showIntro: StateFlow<Boolean> = _showIntro
+
+    fun replayIntro() {
+        _showIntro.value = true
+    }
+
+    /** The tour's last page set these. It is seen now, on Skip too. */
+    fun finishIntro(
         userName: String,
         remindersEnabled: Boolean
     ) {
+        app.intro.markSeen()
+        _showIntro.value = false
         prefs.setUserName(userName)
         prefs.setRemindersEnabled(remindersEnabled)
-        prefs.setOnboardingCompleted(true)
         viewModelScope.launch(Dispatchers.IO) {
             val meds = repository.getActiveMedicationsOnce()
             AlarmScheduler.rescheduleAll(app, meds, remindersEnabled)
         }
-    }
-
-    fun replayOnboarding() {
-        prefs.setOnboardingCompleted(false)
     }
 
     fun exportBackup(onReady: (String) -> Unit) {

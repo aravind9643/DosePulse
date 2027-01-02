@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -22,16 +21,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.aravind9643.core.ui.theme.ThemeMode
+import io.aravind9643.core.ui.theme.ThemeSettings
+import io.aravind9643.core.update.AppUpdater
+import io.aravind9643.core.update.AvailableUpdate
+import io.aravind9643.core.update.UpdateState
 import io.aravind9643.medtrack.data.model.DoseStatus
 import io.aravind9643.medtrack.data.model.MedicationForm
 import io.aravind9643.medtrack.ui.components.BlisterCell
@@ -39,19 +45,16 @@ import io.aravind9643.medtrack.ui.components.BrandMark
 import io.aravind9643.medtrack.ui.navigation.AppTab
 import io.aravind9643.medtrack.ui.screens.EditorStep
 import io.aravind9643.medtrack.ui.screens.HistoryScreen
+import io.aravind9643.medtrack.ui.screens.IntroScreen
 import io.aravind9643.medtrack.ui.screens.LogDoseForm
 import io.aravind9643.medtrack.ui.screens.MedicineDetailScreen
 import io.aravind9643.medtrack.ui.screens.MedicineEditorScreen
 import io.aravind9643.medtrack.ui.screens.MedicinesScreen
-import io.aravind9643.medtrack.ui.screens.OnboardingScreen
 import io.aravind9643.medtrack.ui.screens.SettingsActions
 import io.aravind9643.medtrack.ui.screens.SettingsScreen
 import io.aravind9643.medtrack.ui.screens.TodayScreen
 import io.aravind9643.medtrack.ui.theme.MedTrackTheme
 import io.aravind9643.medtrack.viewmodel.MedTrackUiState
-import io.aravind9643.core.ui.theme.ThemeMode
-import io.aravind9643.core.ui.theme.ThemeSettings
-import io.aravind9643.core.update.AvailableUpdate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -118,14 +121,13 @@ class ScreenshotTest {
     private val update = AvailableUpdate("1.2.0", "Smoother animations", "https://example.com/a-universal.apk", 4_134_427, null)
 
     @Test fun todayWithUpdate() = shoot("today-update") {
-        Frame(AppTab.TODAY) { TodayScreen(SampleData.state(), {}, { _, _, _, _ -> }, {}, { _, _, _ -> }, {}, {}, {}, update) }
+        Frame(AppTab.TODAY) { TodayScreen(SampleData.state(), {}, { _, _, _, _ -> }, {}, { _, _, _ -> }, {}, {}, {}, AppUpdater(LocalContext.current, "aravind9643/medtrack-android", "MedTrack", "1.0.0"), UpdateState.Available(update)) }
     }
     @Test fun editorWhat() = shoot("editor-1") { Frame(null) { MedicineEditorScreen(null, SampleData.today, emptyList(), {}, {}) } }
     @Test fun editorWhen() = shoot("editor-2") { Frame(null) { MedicineEditorScreen(null, SampleData.today, emptyList(), {}, {}, EditorStep.WHEN) } }
     @Test fun editorSupply() = shoot("editor-3") { Frame(null) { MedicineEditorScreen(SampleData.meds[2], SampleData.today, emptyList(), {}, {}, EditorStep.SUPPLY) } }
 
-    @Test fun onboarding() = shoot("onboarding-1") { OnboardingScreen("", true, {}, { _, _ -> }) }
-    @Test fun onboardingSetup() = shoot("onboarding-2") { OnboardingScreen("", true, {}, { _, _ -> }, initialSetup = true) }
+    @Test fun intro() = shoot("intro") { IntroScreen("", true, {}, { _, _ -> }) }
 
     @Test @Config(qualifiers = "w800dp-h1100dp-240dpi")
     fun todayTablet() = shoot("today-tablet") { Today(SampleData.state()) }

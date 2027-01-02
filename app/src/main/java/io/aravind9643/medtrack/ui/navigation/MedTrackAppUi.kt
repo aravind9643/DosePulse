@@ -73,10 +73,10 @@ import io.aravind9643.medtrack.ui.components.LocalScreenScope
 import io.aravind9643.medtrack.ui.components.LocalSharedScope
 import io.aravind9643.medtrack.ui.components.Settle
 import io.aravind9643.medtrack.ui.screens.HistoryScreen
+import io.aravind9643.medtrack.ui.screens.IntroScreen
 import io.aravind9643.medtrack.ui.screens.MedicineDetailScreen
 import io.aravind9643.medtrack.ui.screens.MedicineEditorScreen
 import io.aravind9643.medtrack.ui.screens.MedicinesScreen
-import io.aravind9643.medtrack.ui.screens.OnboardingScreen
 import io.aravind9643.medtrack.ui.screens.SettingsActions
 import io.aravind9643.medtrack.ui.screens.SettingsScreen
 import io.aravind9643.medtrack.ui.screens.TodayScreen
@@ -180,8 +180,9 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
     val shareReport = { viewModel.exportClinicalCsv { share("text/csv", "MedTrack dose history", it) } }
 
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
+    val showIntro by viewModel.showIntro.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (uiState.preferences.hasCompletedOnboarding) viewModel.checkForUpdatesIfDue()
+        if (!viewModel.showIntro.value) viewModel.checkForUpdatesIfDue()
     }
     val themeStore = (context.applicationContext as MedTrackApp).themeStore
     val theme by themeStore.settings.collectAsStateWithLifecycle()
@@ -202,8 +203,8 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
     }
 
     CompositionLocalProvider(LocalIs24Hour provides DateFormat.is24HourFormat(context)) {
-        if (!uiState.preferences.hasCompletedOnboarding) {
-            OnboardingScreen(
+        if (showIntro) {
+            IntroScreen(
                 initialUserName = uiState.preferences.userName,
                 initialRemindersEnabled = uiState.preferences.remindersEnabled,
                 onRequestNotificationPermission = {
@@ -213,7 +214,7 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
                 onFinish = { userName, remindersEnabled ->
                     settingsOpen = false
                     tab = AppTab.TODAY
-                    viewModel.completeOnboarding(userName = userName, remindersEnabled = remindersEnabled)
+                    viewModel.finishIntro(userName = userName, remindersEnabled = remindersEnabled)
                 }
             )
             return@CompositionLocalProvider
@@ -358,7 +359,7 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
                                             onShareBackup = { viewModel.exportBackup { share("application/json", "MedTrack backup", it) } },
                                             onShareReport = shareReport,
                                             onClearData = viewModel::clearAllData,
-                                            onReplayIntro = viewModel::replayOnboarding,
+                                            onReplayIntro = viewModel::replayIntro,
                                             onAutoUpdate = viewModel::setAutoUpdateCheck
                                         )
                                     )

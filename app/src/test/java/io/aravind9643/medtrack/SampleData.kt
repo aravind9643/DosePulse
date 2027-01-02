@@ -56,7 +56,7 @@ object SampleData {
         at: LocalDateTime = now
     ) = MedTrackUiState.build(
         medications, doseLogs,
-        UserPreferences(userName = "Asha", hasCompletedOnboarding = true),
+        UserPreferences(userName = "Asha"),
         at, date, firstDayOfWeek = DayOfWeek.MONDAY
     )
 }
