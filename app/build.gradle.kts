@@ -24,6 +24,8 @@ android {
         unitTests.all {
             it.maxHeapSize = "2g"
             it.maxParallelForks = 3
+            // CI only shows the console, so failures print in full there.
+            it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
             it.systemProperty("robolectric.graphicsMode", "NATIVE")
             it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
         }
