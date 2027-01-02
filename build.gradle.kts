@@ -1,5 +1,2 @@
-plugins {
-    alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.kotlin.compose) apply false
-    alias(libs.plugins.ksp) apply false
-}
+// Everything shared comes from android-core's io.aravind9643.android-app plugin, applied in app/build.gradle.kts.
+
