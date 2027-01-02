@@ -2,7 +2,9 @@ package io.aravind9643.medtrack
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,11 +25,14 @@ class IntroTest {
     // The first frame on a cold CI runner can take much longer than on a laptop.
     private companion object { const val FIRST_FRAME = 60_000L; const val STEP = 20_000L }
 
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    // Launched by the test itself, after the tour is marked unseen: other tests in the same process may have seen it.
+    @get:Rule val compose = createEmptyComposeRule()
 
-    private val app get() = compose.activity.application as MedTrackApplication
+    private val app get() = ApplicationProvider.getApplicationContext<MedTrackApplication>()
 
     @Test fun showsOnFirstLaunchAndNotAfterFinishing() {
+        app.intro.reset()
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
         try {
             compose.waitUntilAtLeastOneExists(hasText("Press the pill", substring = true), FIRST_FRAME)
         } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
@@ -47,7 +52,7 @@ class IntroTest {
         compose.waitUntilAtLeastOneExists(hasText("Add your first medicine"), STEP)
         assertFalse(app.intro.shouldShow)
 
-        compose.activityRule.scenario.recreate()
+        scenario.recreate()
         compose.waitUntilAtLeastOneExists(hasText("Add your first medicine"), STEP)
         compose.waitUntilDoesNotExist(hasText("Press the pill", substring = true), STEP)
     }
