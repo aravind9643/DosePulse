@@ -1,0 +1,1 @@
+First release: daily blister-pack view, dose reminders, refill alerts, history and doctor reports, backup and restore, app lock, a home-screen widget, and Appearance settings.

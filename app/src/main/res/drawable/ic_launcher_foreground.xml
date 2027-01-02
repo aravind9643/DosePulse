@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- One capsule, shaded like the pills inside the app. -->
+    <group android:pivotX="54" android:pivotY="54" android:rotation="45" android:translateX="1.8" android:translateY="4.4">
+        <path android:fillColor="#4D0B1660" android:pathData="M40.5,39a13.5,13.5 0 0 1 27,0V69a13.5,13.5 0 0 1 -27,0Z" />
+    </group>
+    <group android:pivotX="54" android:pivotY="54" android:rotation="45">
+        <path android:pathData="M40.5,54V39a13.5,13.5 0 0 1 27,0V54Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="40.5" android:startY="0" android:endX="67.5" android:endY="0">
+                <item android:offset="0" android:color="#FFFFE48A" />
+                <item android:offset="0.5" android:color="#FFFFD23F" />
+                <item android:offset="1" android:color="#FFF7AE0A" />
+            </gradient>
+        </aapt:attr>
+        </path>
+        <path android:pathData="M40.5,54H67.5V69a13.5,13.5 0 0 1 -27,0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="40.5" android:startY="0" android:endX="67.5" android:endY="0">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="0.5" android:color="#FFFFFFFF" />
+                <item android:offset="1" android:color="#FFC6D0F7" />
+            </gradient>
+        </aapt:attr>
+        </path>
+        <path android:strokeColor="#D9FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M47.52,39V49.5" />
+    </group>
+</vector>

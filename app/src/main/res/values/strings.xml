@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">MedTrack</string>
+
+    <!-- Navigation Tabs -->
+    <string name="tab_today">Today</string>
+    <string name="tab_medicines">Medicines</string>
+    <string name="tab_history">History</string>
+
+    <!-- Biometric Lock -->
+    <string name="lock_title">MedTrack is locked</string>
+    <string name="lock_subtitle">Use your fingerprint, face or phone PIN to see your medicines.</string>
+    <string name="lock_button">Unlock</string>
+
+    <!-- Widget -->
+    <string name="widget_title">MedTrack: today\'s doses</string>
+    <string name="widget_description">How many doses you\'ve taken today, and when the next one is.</string>
+</resources>
