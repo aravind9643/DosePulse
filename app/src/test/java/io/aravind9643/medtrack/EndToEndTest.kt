@@ -2,20 +2,19 @@ package io.aravind9643.medtrack
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
-import io.aravind9643.medtrack.viewmodel.MainViewModel
-import kotlinx.coroutines.runBlocking
+import io.aravind9643.medtrack.app.MainViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -23,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlinx.coroutines.runBlocking
 
 /** The real activity, view model and database, from first launch to a logged dose. */
 @OptIn(ExperimentalTestApi::class)
@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 class EndToEndTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    private val repository get() = (compose.activity.application as MedTrackApp).repository
+    private val repository get() = (compose.activity.application as MedTrackApplication).repository
     private fun med() = runBlocking { repository.getAllMedicationsOnce().single() }
     private fun logs() = runBlocking { repository.getAllLogsOnce() }
     private fun tap(text: String) {

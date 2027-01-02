@@ -1,4 +1,4 @@
-package io.aravind9643.medtrack.notifications
+package io.aravind9643.medtrack.service
 
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -11,6 +11,7 @@ import io.aravind9643.core.format.formatClock
 import io.aravind9643.core.ui.notify.ensureChannel
 import io.aravind9643.medtrack.MainActivity
 import io.aravind9643.medtrack.R
+import io.aravind9643.medtrack.feature.medicine.components.NONE
 import java.time.LocalTime
 import kotlin.math.abs
 

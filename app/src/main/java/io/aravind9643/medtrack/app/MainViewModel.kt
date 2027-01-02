@@ -1,33 +1,26 @@
-package io.aravind9643.medtrack.viewmodel
+package io.aravind9643.medtrack.app
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.aravind9643.core.update.UpdateState
 import io.aravind9643.medtrack.BuildConfig
-import io.aravind9643.medtrack.MedTrackApp
+import io.aravind9643.medtrack.MedTrackApplication
 import io.aravind9643.medtrack.data.local.DoseLogEntity
 import io.aravind9643.medtrack.data.local.MedicationEntity
-import io.aravind9643.medtrack.data.model.AdherenceSummary
-import io.aravind9643.medtrack.data.model.DayStripStatus
 import io.aravind9643.medtrack.data.model.DoseStatus
 import io.aravind9643.medtrack.data.model.InsightsPeriod
 import io.aravind9643.medtrack.data.model.LowStockAlert
-import io.aravind9643.medtrack.data.model.PrnMedicationStatus
 import io.aravind9643.medtrack.data.model.ScheduledDoseItem
-import io.aravind9643.medtrack.data.model.isLowStock
-import io.aravind9643.medtrack.data.prefs.UserPreferences
-import io.aravind9643.medtrack.data.repository.AdherenceCalculator
-import io.aravind9643.medtrack.notifications.AlarmScheduler
-import io.aravind9643.medtrack.notifications.NotificationHelper
-import io.aravind9643.medtrack.widget.DosePulseWidgetUpdater
-import java.time.DayOfWeek
+import io.aravind9643.medtrack.feature.today.components.Doses
+import io.aravind9643.medtrack.service.AlarmScheduler
+import io.aravind9643.medtrack.service.NotificationHelper
+import io.aravind9643.medtrack.service.widget.MedTrackWidgetUpdater
+import io.aravind9643.medtrack.ui.components.clock
+import io.aravind9643.medtrack.ui.components.minutes
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.temporal.TemporalAdjusters
-import java.time.temporal.WeekFields
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -43,84 +36,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val UPDATE_CHECK_INTERVAL = 24 * 60 * 60 * 1000L
-
-data class UiEvent(
-    val message: String,
-    val undoAction: (() -> Unit)? = null
-)
-
-data class MedTrackUiState(
-    val isLoaded: Boolean = false,
-    val now: LocalDateTime = LocalDateTime.now(),
-    val selectedDate: LocalDate = now.toLocalDate(),
-    val insightsPeriod: InsightsPeriod = InsightsPeriod.MONTH,
-    val medications: List<MedicationEntity> = emptyList(),
-    val allLogs: List<DoseLogEntity> = emptyList(),
-    val selectedDaySchedule: List<ScheduledDoseItem> = emptyList(),
-    val prnStatuses: List<PrnMedicationStatus> = emptyList(),
-    val week: List<DayStripStatus> = emptyList(),
-    val adherenceSummary: AdherenceSummary = AdherenceSummary(
-        periodDays = 30,
-        takenCount = 0,
-        skippedCount = 0,
-        missedCount = 0,
-        totalScheduled = 0,
-        currentStreakDays = 0,
-        bestStreakDays = 0,
-        dailyPoints = emptyList(),
-        perMedication = emptyList()
-    ),
-    val preferences: UserPreferences = UserPreferences()
-) {
-    val today: LocalDate get() = now.toLocalDate()
-    val lowStockCount: Int get() = medications.count { !it.isPaused && it.isLowStock }
-
-    companion object {
-        /** Pure derivation of everything on screen from stored data, the clock and the user's selections. */
-        fun build(
-            medications: List<MedicationEntity>,
-            logs: List<DoseLogEntity>,
-            preferences: UserPreferences,
-            now: LocalDateTime,
-            selectedDate: LocalDate = now.toLocalDate(),
-            period: InsightsPeriod = InsightsPeriod.MONTH,
-            firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
-        ): MedTrackUiState = MedTrackUiState(
-            isLoaded = true,
-            now = now,
-            selectedDate = selectedDate,
-            insightsPeriod = period,
-            medications = medications,
-            allLogs = logs,
-            selectedDaySchedule = AdherenceCalculator.buildScheduleForDate(selectedDate, medications, logs),
-            prnStatuses = AdherenceCalculator.buildPrnStatusesForDate(
-                date = selectedDate,
-                medications = medications,
-                logs = logs,
-                nowMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            ),
-            week = AdherenceCalculator.buildDayStripStatuses(
-                centerDate = selectedDate.with(TemporalAdjusters.previousOrSame(firstDayOfWeek)),
-                medications = medications,
-                logs = logs,
-                daysBefore = 0,
-                daysAfter = 6
-            ),
-            adherenceSummary = AdherenceCalculator.calculateSummary(
-                today = now.toLocalDate(),
-                periodDays = period.days,
-                medications = medications,
-                logs = logs,
-                now = now.toLocalTime()
-            ),
-            preferences = preferences
-        )
-    }
-}
+internal const val UPDATE_CHECK_INTERVAL = 24 * 60 * 60 * 1000L
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
-    private val app = application as MedTrackApp
+    private val app = application as MedTrackApplication
     private val repository = app.repository
     private val prefs = app.preferences
 
@@ -168,7 +87,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             val activeMeds = repository.getActiveMedicationsOnce()
             AlarmScheduler.rescheduleAll(app, activeMeds, prefs.state.value.remindersEnabled)
-            DosePulseWidgetUpdater.refresh(app)
+            MedTrackWidgetUpdater.refresh(app)
         }
     }
 
@@ -217,7 +136,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 NotificationHelper.cancelForSlot(app, item.medication.id, item.timeSlot)
                 notifyLowStock(alert)
             }
-            DosePulseWidgetUpdater.refresh(app)
+            MedTrackWidgetUpdater.refresh(app)
 
             val subject = items.singleOrNull()?.medication?.name ?: "${items.size} doses"
             val verb = if (status == DoseStatus.SKIPPED) "skipped" else "taken"
@@ -258,7 +177,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 loggedAtEpochMillis = loggedAtEpochMillis
             )
             notifyLowStock(alert)
-            DosePulseWidgetUpdater.refresh(app)
+            MedTrackWidgetUpdater.refresh(app)
             _events.emit(UiEvent(message = "${medication.name} logged"))
         }
     }
@@ -266,7 +185,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun undoPrnLog(log: DoseLogEntity) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.undoLogEntity(log)
-            DosePulseWidgetUpdater.refresh(app)
+            MedTrackWidgetUpdater.refresh(app)
             _events.emit(UiEvent(message = "Dose removed"))
         }
     }
@@ -280,7 +199,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     timeSlot = item.timeSlot
                 )
             }
-            DosePulseWidgetUpdater.refresh(app)
+            MedTrackWidgetUpdater.refresh(app)
             if (announce) {
                 val subject = items.singleOrNull()?.medication?.name ?: "${items.size} doses"
                 _events.emit(UiEvent(message = "$subject marked as not taken"))
@@ -293,7 +212,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val savedId = repository.saveMedication(medication)
             val savedEntity = medication.copy(id = savedId)
             AlarmScheduler.scheduleMedication(app, savedEntity, prefs.state.value.remindersEnabled)
-            DosePulseWidgetUpdater.refresh(app)
+            MedTrackWidgetUpdater.refresh(app)
             _events.emit(UiEvent(if (medication.id == 0L) "Added ${medication.name}" else "Updated ${medication.name}"))
             withContext(Dispatchers.Main) { onComplete() }
         }
@@ -303,7 +222,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             AlarmScheduler.cancelMedication(app, medication)
             repository.deleteMedication(medication)
-            DosePulseWidgetUpdater.refresh(app)
+            MedTrackWidgetUpdater.refresh(app)
             _events.emit(UiEvent("Deleted ${medication.name}"))
         }
     }
@@ -321,7 +240,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     prefs.state.value.remindersEnabled
                 )
             }
-            DosePulseWidgetUpdater.refresh(app)
+            MedTrackWidgetUpdater.refresh(app)
             _events.emit(UiEvent(if (nextPaused) "Paused ${medication.name}" else "Resumed ${medication.name}"))
         }
     }
@@ -376,7 +295,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val meds = repository.getActiveMedicationsOnce()
             meds.forEach { AlarmScheduler.cancelMedication(app, it) }
             repository.clearAllData()
-            DosePulseWidgetUpdater.refresh(app)
+            MedTrackWidgetUpdater.refresh(app)
             _events.emit(UiEvent("All data cleared"))
         }
     }
@@ -417,7 +336,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val count = repository.restoreBackupJson(jsonString)
                 val activeMeds = repository.getActiveMedicationsOnce()
                 AlarmScheduler.rescheduleAll(app, activeMeds, prefs.state.value.remindersEnabled)
-                DosePulseWidgetUpdater.refresh(app)
+                MedTrackWidgetUpdater.refresh(app)
                 _events.emit(UiEvent("Restored $count medication${if (count == 1) "" else "s"}"))
             } catch (e: Exception) {
                 _events.emit(UiEvent("Import failed: invalid backup file"))

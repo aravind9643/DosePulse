@@ -1,4 +1,4 @@
-package io.aravind9643.medtrack.widget
+package io.aravind9643.medtrack.service.widget
 
 import android.content.Context
 import android.os.Build
@@ -30,16 +30,17 @@ import io.aravind9643.core.format.formatClock
 import io.aravind9643.core.ui.theme.Accent
 import io.aravind9643.core.ui.theme.colorSchemeFrom
 import io.aravind9643.medtrack.MainActivity
-import io.aravind9643.medtrack.MedTrackApp
+import io.aravind9643.medtrack.MedTrackApplication
 import io.aravind9643.medtrack.data.model.DoseStatus
 import io.aravind9643.medtrack.data.repository.AdherenceCalculator
+import io.aravind9643.medtrack.feature.today.components.Doses
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class DosePulseWidget : GlanceAppWidget() {
+class MedTrackWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val app = context.applicationContext as MedTrackApp
+        val app = context.applicationContext as MedTrackApplication
         val summary = withContext(Dispatchers.IO) {
             val meds = app.repository.getAllMedicationsOnce()
             val logs = app.repository.getAllLogsOnce()
@@ -90,14 +91,14 @@ class DosePulseWidget : GlanceAppWidget() {
     }
 }
 
-class DosePulseWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = DosePulseWidget()
+class MedTrackWidgetReceiver : GlanceAppWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = MedTrackWidget()
 }
 
-object DosePulseWidgetUpdater {
+object MedTrackWidgetUpdater {
     suspend fun refresh(context: Context) {
         runCatching {
-            DosePulseWidget().updateAll(context)
+            MedTrackWidget().updateAll(context)
         }
     }
 }

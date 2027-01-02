@@ -1,4 +1,4 @@
-package io.aravind9643.medtrack.ui.screens
+package io.aravind9643.medtrack.feature.history
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -45,11 +45,15 @@ import io.aravind9643.core.ui.components.CoreTopBar
 import io.aravind9643.core.ui.components.EmptyState
 import io.aravind9643.core.ui.motion.arrive
 import io.aravind9643.medtrack.R
+import io.aravind9643.medtrack.app.MedTrackUiState
 import io.aravind9643.medtrack.data.local.DoseLogEntity
 import io.aravind9643.medtrack.data.model.AdherenceSummary
 import io.aravind9643.medtrack.data.model.DailyAdherencePoint
 import io.aravind9643.medtrack.data.model.DoseStatus
 import io.aravind9643.medtrack.data.model.InsightsPeriod
+import io.aravind9643.medtrack.feature.medicine.components.NONE
+import io.aravind9643.medtrack.feature.today.components.Doses
+import io.aravind9643.medtrack.feature.today.components.WeekDays
 import io.aravind9643.medtrack.ui.components.DayMark
 import io.aravind9643.medtrack.ui.components.DayPip
 import io.aravind9643.medtrack.ui.components.Group
@@ -61,10 +65,10 @@ import io.aravind9643.medtrack.ui.components.Segmented
 import io.aravind9643.medtrack.ui.components.clock
 import io.aravind9643.medtrack.ui.components.dayMark
 import io.aravind9643.medtrack.ui.components.formOrDefault
+import io.aravind9643.medtrack.ui.components.loggedAt
 import io.aravind9643.medtrack.ui.components.phase
 import io.aravind9643.medtrack.ui.components.rememberGrowth
 import io.aravind9643.medtrack.ui.theme.LocalDoseColors
-import io.aravind9643.medtrack.viewmodel.MedTrackUiState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle

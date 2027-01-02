@@ -11,8 +11,8 @@ import io.aravind9643.medtrack.data.model.PrnMedicationStatus
 import io.aravind9643.medtrack.data.model.ScheduledDoseItem
 import io.aravind9643.medtrack.data.model.TimeOfDayBucket
 import io.aravind9643.medtrack.data.model.TimeOfDayStat
-import io.aravind9643.medtrack.data.model.parseDaysCsv
-import io.aravind9643.medtrack.data.model.parseTimesCsv
+import io.aravind9643.medtrack.util.parseDaysCsv
+import io.aravind9643.medtrack.util.parseTimesCsv
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.TextStyle

@@ -2,6 +2,7 @@ package io.aravind9643.medtrack.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import io.aravind9643.medtrack.data.model.MealTiming
 
 @Entity(tableName = "medications")
 data class MedicationEntity(

@@ -1,10 +1,10 @@
 package io.aravind9643.medtrack
 
+import io.aravind9643.medtrack.app.MedTrackUiState
 import io.aravind9643.medtrack.data.local.DoseLogEntity
 import io.aravind9643.medtrack.data.local.MedicationEntity
 import io.aravind9643.medtrack.data.prefs.UserPreferences
 import io.aravind9643.medtrack.data.repository.AdherenceCalculator
-import io.aravind9643.medtrack.viewmodel.MedTrackUiState
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime

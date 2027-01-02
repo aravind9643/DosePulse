@@ -12,14 +12,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
-import io.aravind9643.medtrack.viewmodel.MainViewModel
-import kotlinx.coroutines.runBlocking
+import io.aravind9643.medtrack.app.MainViewModel
+import io.aravind9643.medtrack.feature.medicines.attention
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
+import kotlinx.coroutines.runBlocking
 
 /** Moves through the real app, recording each change of screen to app/build/motion. */
 @OptIn(ExperimentalTestApi::class)
@@ -43,7 +44,7 @@ class NavigationMotionTest {
     }
 
     @Test fun everyChangeOfScreenArrives() {
-        val repository = (compose.activity.application as MedTrackApp).repository
+        val repository = (compose.activity.application as MedTrackApplication).repository
         runBlocking { SampleData.meds.forEach { repository.saveMedication(it.copy(id = 0)) } }
         ViewModelProvider(compose.activity)[MainViewModel::class.java].finishIntro("Asha", false)
         compose.waitUntilAtLeastOneExists(hasText("Medicines"), 10_000)

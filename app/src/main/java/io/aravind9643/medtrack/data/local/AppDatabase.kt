@@ -35,6 +35,7 @@ abstract class AppDatabase : RoomDatabase() {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
+                    // The app's first name; renaming the file would lose everyone's data.
                     "dosepulse.db"
                 )
                     .addMigrations(MIGRATION_1_2)

@@ -8,9 +8,9 @@ import io.aravind9643.core.update.AppUpdater
 import io.aravind9643.medtrack.data.local.AppDatabase
 import io.aravind9643.medtrack.data.prefs.AppPreferences
 import io.aravind9643.medtrack.data.repository.MedicationRepository
-import io.aravind9643.medtrack.notifications.NotificationHelper
+import io.aravind9643.medtrack.service.NotificationHelper
 
-class MedTrackApp : Application() {
+class MedTrackApplication : Application() {
     lateinit var database: AppDatabase
         private set
 

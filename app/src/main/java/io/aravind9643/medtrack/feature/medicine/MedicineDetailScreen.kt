@@ -1,4 +1,4 @@
-package io.aravind9643.medtrack.ui.screens
+package io.aravind9643.medtrack.feature.medicine
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -44,24 +43,29 @@ import io.aravind9643.core.ui.components.CorePage
 import io.aravind9643.core.ui.components.InfoRow
 import io.aravind9643.core.ui.components.SettingsGroup
 import io.aravind9643.core.ui.motion.arrive
+import io.aravind9643.medtrack.app.MedTrackUiState
 import io.aravind9643.medtrack.data.local.MedicationEntity
-import io.aravind9643.medtrack.data.model.formatExpiryLabel
 import io.aravind9643.medtrack.data.repository.AdherenceCalculator
+import io.aravind9643.medtrack.feature.medicines.attention
+import io.aravind9643.medtrack.feature.medicines.scheduleText
+import io.aravind9643.medtrack.feature.medicines.supplyText
+import io.aravind9643.medtrack.feature.today.components.Doses
+import io.aravind9643.medtrack.ui.components.DayMark
 import io.aravind9643.medtrack.ui.components.DayPip
 import io.aravind9643.medtrack.ui.components.Group
 import io.aravind9643.medtrack.ui.components.Notice
 import io.aravind9643.medtrack.ui.components.PageList
 import io.aravind9643.medtrack.ui.components.PillGlyph
 import io.aravind9643.medtrack.ui.components.QuietButton
-import io.aravind9643.medtrack.ui.components.RowDivider
 import io.aravind9643.medtrack.ui.components.Settle
 import io.aravind9643.medtrack.ui.components.dayMark
+import io.aravind9643.medtrack.ui.components.doseLine
 import io.aravind9643.medtrack.ui.components.formOrDefault
 import io.aravind9643.medtrack.ui.components.phase
 import io.aravind9643.medtrack.ui.components.pillTint
 import io.aravind9643.medtrack.ui.components.rememberGrowth
 import io.aravind9643.medtrack.ui.components.sharedPill
-import io.aravind9643.medtrack.viewmodel.MedTrackUiState
+import io.aravind9643.medtrack.util.formatExpiryLabel
 
 @Composable
 fun MedicineDetailScreen(

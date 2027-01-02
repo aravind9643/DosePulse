@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 class IntroTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    private val app get() = compose.activity.application as MedTrackApp
+    private val app get() = compose.activity.application as MedTrackApplication
 
     @Test fun showsOnFirstLaunchAndNotAfterFinishing() {
         compose.waitUntilAtLeastOneExists(hasText("Press the pill"), 10_000)

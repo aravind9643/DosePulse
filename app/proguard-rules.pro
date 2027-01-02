@@ -3,8 +3,7 @@
 -keep class io.aravind9643.medtrack.data.model.** { *; }
 
 # Keep BroadcastReceivers and Glance widget receivers
--keep class io.aravind9643.medtrack.notifications.** { *; }
--keep class io.aravind9643.medtrack.widget.** { *; }
+-keep class io.aravind9643.medtrack.service.** { *; }
 
 # Keep Biometric callbacks intact under R8
 -keep class androidx.biometric.** { *; }

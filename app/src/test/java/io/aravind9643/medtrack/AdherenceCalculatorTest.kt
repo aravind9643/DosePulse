@@ -3,6 +3,7 @@ package io.aravind9643.medtrack
 import io.aravind9643.medtrack.data.local.DoseLogEntity
 import io.aravind9643.medtrack.data.local.MedicationEntity
 import io.aravind9643.medtrack.data.model.DoseStatus
+import io.aravind9643.medtrack.data.model.MealTiming
 import io.aravind9643.medtrack.data.model.daysOfSupply
 import io.aravind9643.medtrack.data.repository.AdherenceCalculator
 import org.junit.Assert.assertEquals

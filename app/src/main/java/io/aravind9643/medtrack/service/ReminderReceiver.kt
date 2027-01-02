@@ -1,11 +1,11 @@
-package io.aravind9643.medtrack.notifications
+package io.aravind9643.medtrack.service
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import io.aravind9643.medtrack.MedTrackApp
+import io.aravind9643.medtrack.MedTrackApplication
 import io.aravind9643.medtrack.data.model.DoseStatus
-import io.aravind9643.medtrack.widget.DosePulseWidgetUpdater
+import io.aravind9643.medtrack.service.widget.MedTrackWidgetUpdater
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val app = context.applicationContext as? MedTrackApp ?: return
+        val app = context.applicationContext as? MedTrackApplication ?: return
         val medId = intent.getLongExtra(NotificationHelper.EXTRA_MED_ID, -1L)
         val medName = intent.getStringExtra(NotificationHelper.EXTRA_MED_NAME) ?: "Medication"
         val doseLabel = intent.getStringExtra(NotificationHelper.EXTRA_DOSE_LABEL) ?: "Scheduled dose"
@@ -74,7 +74,7 @@ class ReminderReceiver : BroadcastReceiver() {
                                     alert.stockCount
                                 )
                             }
-                            DosePulseWidgetUpdater.refresh(context)
+                            MedTrackWidgetUpdater.refresh(context)
                         } finally {
                             pendingResult.finish()
                         }

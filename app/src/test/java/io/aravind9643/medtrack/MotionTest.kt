@@ -20,7 +20,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import io.aravind9643.medtrack.data.local.DoseLogEntity
 import io.aravind9643.medtrack.data.model.DoseStatus
-import io.aravind9643.medtrack.ui.screens.TodayScreen
+import io.aravind9643.medtrack.feature.today.TodayScreen
+import io.aravind9643.medtrack.feature.today.components.Doses
+import io.aravind9643.medtrack.ui.components.loggedAt
 import io.aravind9643.medtrack.ui.theme.MedTrackTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule

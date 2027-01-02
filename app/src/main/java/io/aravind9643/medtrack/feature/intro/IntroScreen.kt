@@ -1,4 +1,4 @@
-package io.aravind9643.medtrack.ui.screens
+package io.aravind9643.medtrack.feature.intro
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

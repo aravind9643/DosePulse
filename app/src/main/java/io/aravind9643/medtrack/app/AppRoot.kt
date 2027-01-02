@@ -1,4 +1,4 @@
-package io.aravind9643.medtrack.ui.navigation
+package io.aravind9643.medtrack.app
 
 import android.Manifest
 import android.content.Intent
@@ -66,22 +66,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.aravind9643.core.ui.motion.Motion
 import io.aravind9643.core.ui.theme.LocalReduceMotion
 import io.aravind9643.core.update.UpdateState
-import io.aravind9643.medtrack.MedTrackApp
+import io.aravind9643.medtrack.MedTrackApplication
 import io.aravind9643.medtrack.R
+import io.aravind9643.medtrack.feature.history.HistoryScreen
+import io.aravind9643.medtrack.feature.intro.IntroScreen
+import io.aravind9643.medtrack.feature.medicine.MedicineDetailScreen
+import io.aravind9643.medtrack.feature.medicine.MedicineEditorScreen
+import io.aravind9643.medtrack.feature.medicines.MedicinesScreen
+import io.aravind9643.medtrack.feature.settings.SettingsActions
+import io.aravind9643.medtrack.feature.settings.SettingsScreen
+import io.aravind9643.medtrack.feature.today.TodayScreen
 import io.aravind9643.medtrack.ui.components.LocalIs24Hour
 import io.aravind9643.medtrack.ui.components.LocalScreenScope
 import io.aravind9643.medtrack.ui.components.LocalSharedScope
 import io.aravind9643.medtrack.ui.components.Settle
-import io.aravind9643.medtrack.ui.screens.HistoryScreen
-import io.aravind9643.medtrack.ui.screens.IntroScreen
-import io.aravind9643.medtrack.ui.screens.MedicineDetailScreen
-import io.aravind9643.medtrack.ui.screens.MedicineEditorScreen
-import io.aravind9643.medtrack.ui.screens.MedicinesScreen
-import io.aravind9643.medtrack.ui.screens.SettingsActions
-import io.aravind9643.medtrack.ui.screens.SettingsScreen
-import io.aravind9643.medtrack.ui.screens.TodayScreen
-import io.aravind9643.medtrack.viewmodel.MainViewModel
-import io.aravind9643.medtrack.viewmodel.MedTrackUiState
 import java.time.LocalDate
 import kotlinx.coroutines.flow.collectLatest
 
@@ -118,7 +116,7 @@ private const val NEW_MEDICINE = 0L
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
+fun AppRoot(uiState: MedTrackUiState, viewModel: MainViewModel) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var tab by rememberSaveable { mutableStateOf(AppTab.TODAY) }
@@ -184,7 +182,7 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         if (!viewModel.showIntro.value) viewModel.checkForUpdatesIfDue()
     }
-    val themeStore = (context.applicationContext as MedTrackApp).themeStore
+    val themeStore = (context.applicationContext as MedTrackApplication).themeStore
     val theme by themeStore.settings.collectAsStateWithLifecycle()
     val still = LocalReduceMotion.current
 
@@ -341,7 +339,7 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
                                         theme = theme,
                                         updater = viewModel.updater,
                                         update = updateState,
-                                        lock = (context.applicationContext as MedTrackApp).lock,
+                                        lock = (context.applicationContext as MedTrackApplication).lock,
                                         onBack = { settingsOpen = false },
                                         actions = SettingsActions(
                                             onTheme = { new -> themeStore.update { new } },

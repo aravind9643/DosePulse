@@ -3,6 +3,7 @@ package io.aravind9643.medtrack.data.prefs
 import android.content.Context
 import io.aravind9643.core.ui.theme.ThemeMode
 import io.aravind9643.core.ui.theme.ThemeSettings
+import io.aravind9643.medtrack.ui.components.minutes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -78,6 +79,7 @@ class AppPreferences(context: Context) {
         set(value) = prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, value).apply()
 
     companion object {
+        // The app's first name; renaming the file would lose everyone's settings.
         private const val PREFS_NAME = "dosepulse_prefs"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"

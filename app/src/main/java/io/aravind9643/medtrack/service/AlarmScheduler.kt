@@ -1,4 +1,4 @@
-package io.aravind9643.medtrack.notifications
+package io.aravind9643.medtrack.service
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -7,9 +7,9 @@ import android.content.Intent
 import android.os.Build
 import io.aravind9643.medtrack.data.local.MedicationEntity
 import io.aravind9643.medtrack.data.model.MedicationForm
-import io.aravind9643.medtrack.data.model.formatDoseQuantity
-import io.aravind9643.medtrack.data.model.parseDaysCsv
-import io.aravind9643.medtrack.data.model.parseTimesCsv
+import io.aravind9643.medtrack.util.formatDoseQuantity
+import io.aravind9643.medtrack.util.parseDaysCsv
+import io.aravind9643.medtrack.util.parseTimesCsv
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime

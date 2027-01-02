@@ -2,6 +2,7 @@ package io.aravind9643.medtrack.data.model
 
 import io.aravind9643.medtrack.data.local.DoseLogEntity
 import io.aravind9643.medtrack.data.local.MedicationEntity
+import io.aravind9643.medtrack.feature.today.components.Doses
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime

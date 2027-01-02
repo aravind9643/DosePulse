@@ -1,4 +1,4 @@
-package io.aravind9643.medtrack.ui.screens
+package io.aravind9643.medtrack.feature.medicines
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,13 +33,11 @@ import io.aravind9643.core.ui.components.EmptyState
 import io.aravind9643.core.ui.components.SearchBox
 import io.aravind9643.core.ui.motion.arrive
 import io.aravind9643.medtrack.R
+import io.aravind9643.medtrack.app.MedTrackUiState
 import io.aravind9643.medtrack.data.local.MedicationEntity
 import io.aravind9643.medtrack.data.model.daysOfSupply
-import io.aravind9643.medtrack.data.model.formatDaysSummary
-import io.aravind9643.medtrack.data.model.formatDoseQuantity
 import io.aravind9643.medtrack.data.model.isLowStock
-import io.aravind9643.medtrack.data.model.parseDaysCsv
-import io.aravind9643.medtrack.data.model.parseTimesCsv
+import io.aravind9643.medtrack.feature.medicine.components.NONE
 import io.aravind9643.medtrack.ui.components.Group
 import io.aravind9643.medtrack.ui.components.Notice
 import io.aravind9643.medtrack.ui.components.PageList
@@ -47,7 +45,11 @@ import io.aravind9643.medtrack.ui.components.PillTile
 import io.aravind9643.medtrack.ui.components.RowDivider
 import io.aravind9643.medtrack.ui.components.clock
 import io.aravind9643.medtrack.ui.components.formOrDefault
-import io.aravind9643.medtrack.viewmodel.MedTrackUiState
+import io.aravind9643.medtrack.ui.components.plural
+import io.aravind9643.medtrack.util.formatDaysSummary
+import io.aravind9643.medtrack.util.formatDoseQuantity
+import io.aravind9643.medtrack.util.parseDaysCsv
+import io.aravind9643.medtrack.util.parseTimesCsv
 import java.time.LocalDate
 
 /** Below this many medicines the whole list is visible at a glance and search is just clutter. */

@@ -1,9 +1,9 @@
-package io.aravind9643.medtrack.notifications
+package io.aravind9643.medtrack.service
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import io.aravind9643.medtrack.MedTrackApp
+import io.aravind9643.medtrack.MedTrackApplication
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -19,7 +19,7 @@ class BootReceiver : BroadcastReceiver() {
             return
         }
 
-        val app = context.applicationContext as? MedTrackApp ?: return
+        val app = context.applicationContext as? MedTrackApplication ?: return
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {

@@ -1,4 +1,4 @@
-package io.aravind9643.medtrack.ui.screens
+package io.aravind9643.medtrack.feature.settings
 
 import android.content.Intent
 import android.net.Uri
@@ -54,10 +54,11 @@ import io.aravind9643.core.update.UpdateDialog
 import io.aravind9643.core.update.UpdateRow
 import io.aravind9643.core.update.UpdateState
 import io.aravind9643.medtrack.BuildConfig
-import io.aravind9643.medtrack.notifications.AlarmScheduler
+import io.aravind9643.medtrack.app.MedTrackUiState
+import io.aravind9643.medtrack.service.AlarmScheduler
 import io.aravind9643.medtrack.ui.components.PageList
 import io.aravind9643.medtrack.ui.components.Wordmark
-import io.aravind9643.medtrack.viewmodel.MedTrackUiState
+import io.aravind9643.medtrack.ui.components.minutes
 
 class SettingsActions(
     val onTheme: (ThemeSettings) -> Unit = {},

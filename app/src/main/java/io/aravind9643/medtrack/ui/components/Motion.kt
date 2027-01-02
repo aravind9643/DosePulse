@@ -23,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -33,9 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import io.aravind9643.core.ui.theme.LocalReduceMotion
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -46,7 +43,6 @@ import kotlin.random.Random
  * Every delay here is part of an animation spec rather than a coroutine delay, so Android's
  * "Remove animations" setting turns all of it off at once.
  */
-
 /** Leaves fast and settles softly. */
 val Settle = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 
@@ -150,6 +146,7 @@ fun DrawScope.drawPillBurst(t: Float, colors: List<Color>) {
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 val LocalSharedScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
+
 val LocalScreenScope = staticCompositionLocalOf<AnimatedVisibilityScope?> { null }
 
 /** The same medicine on two screens: its pill travels between them instead of cutting. */
