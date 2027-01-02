@@ -65,8 +65,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
@@ -77,6 +77,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.aravind9643.core.format.formatSpan
+import io.aravind9643.core.ui.components.CoreTopBar
+import io.aravind9643.core.ui.components.EmptyState
+import io.aravind9643.core.ui.motion.arrive
+import io.aravind9643.core.update.AppUpdater
+import io.aravind9643.core.update.UpdateCard
+import io.aravind9643.core.update.UpdateState
 import io.aravind9643.medtrack.R
 import io.aravind9643.medtrack.data.local.DoseLogEntity
 import io.aravind9643.medtrack.data.local.MedicationEntity
@@ -88,7 +95,6 @@ import io.aravind9643.medtrack.data.model.MedicationForm
 import io.aravind9643.medtrack.data.model.PrnMedicationStatus
 import io.aravind9643.medtrack.data.model.ScheduledDoseItem
 import io.aravind9643.medtrack.data.model.formatDoseQuantity
-import io.aravind9643.medtrack.data.model.formatDuration
 import io.aravind9643.medtrack.data.model.isLowStock
 import io.aravind9643.medtrack.data.model.toSlots
 import io.aravind9643.medtrack.ui.components.BlisterCell
@@ -101,7 +107,6 @@ import io.aravind9643.medtrack.ui.components.PillGlyph
 import io.aravind9643.medtrack.ui.components.PillTile
 import io.aravind9643.medtrack.ui.components.RowDivider
 import io.aravind9643.medtrack.ui.components.Settle
-import io.aravind9643.medtrack.ui.components.arrive
 import io.aravind9643.medtrack.ui.components.clock
 import io.aravind9643.medtrack.ui.components.dayMark
 import io.aravind9643.medtrack.ui.components.drawPillBurst
@@ -111,9 +116,6 @@ import io.aravind9643.medtrack.ui.components.phase
 import io.aravind9643.medtrack.ui.components.rememberCelebration
 import io.aravind9643.medtrack.ui.theme.LocalDoseColors
 import io.aravind9643.medtrack.viewmodel.MedTrackUiState
-import io.aravind9643.core.ui.components.CoreTopBar
-import io.aravind9643.core.ui.components.EmptyState
-import io.aravind9643.core.update.AvailableUpdate
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -140,9 +142,8 @@ fun TodayScreen(
     onUndoPrn: (DoseLogEntity) -> Unit,
     onAddMedication: () -> Unit,
     onOpenSettings: () -> Unit,
-    update: AvailableUpdate? = null,
-    onUpdate: (AvailableUpdate) -> Unit = {},
-    onUpdateLater: (AvailableUpdate) -> Unit = {},
+    updater: AppUpdater? = null,
+    updateState: UpdateState = UpdateState.Idle,
     modifier: Modifier = Modifier
 ) {
     var openDose by remember { mutableStateOf<ScheduledDoseItem?>(null) }
@@ -181,16 +182,17 @@ fun TodayScreen(
 
             if (slots.isEmpty() && uiState.prnStatuses.isEmpty()) {
                 item(key = "empty") {
-                    Box(Modifier.fillParentMaxHeight(0.7f).arrive(0)) {
+                    Box(Modifier.fillParentMaxHeight(0.7f).arrive(0), Alignment.Center) {
                         if (uiState.medications.isEmpty()) {
                             EmptyState(
                                 ImageVector.vectorResource(R.drawable.ic_pill), "Add your first medicine",
                                 message = "Tell MedTrack what you take and when. Each dose then shows up here, ready to press when you've taken it.",
                                 action = "Add medicine",
-                                onAction = onAddMedication
+                                onAction = onAddMedication,
+                                fill = false
                             )
                         } else {
-                            EmptyState(ImageVector.vectorResource(R.drawable.ic_calendar), "Nothing scheduled", "No medicines are planned for this day.")
+                            EmptyState(ImageVector.vectorResource(R.drawable.ic_calendar), "Nothing scheduled", "No medicines are planned for this day.", fill = false)
                         }
                     }
                 }
@@ -212,9 +214,10 @@ fun TodayScreen(
                     )
                 }
             }
-            if (update != null) {
+            // Under what's due, because a dose matters more than an update.
+            if (updater != null && updateState.offersUpdate) {
                 item(key = "update") {
-                    UpdateCard(update, { onUpdate(update) }, { onUpdateLater(update) }, Modifier.animateItem())
+                    UpdateCard(updater, updateState, Modifier.animateItem())
                 }
             }
             slots.filter { it.time != heroSlot?.time }.forEachIndexed { index, slot ->
@@ -467,7 +470,7 @@ private fun DayPanel(
         isFuture -> "You can log these on the day."
         !isToday -> if (open.isEmpty()) "Everything was logged." else "${open.size} not logged. Press a pill if you did take it."
         dueCount == 0 && next != null ->
-            "In ${formatDuration(Duration.between(now, next.date.atTime(next.scheduledTime)).toMinutes())}. $taken of ${doses.size} taken so far."
+            "In ${minutes(Duration.between(now, next.date.atTime(next.scheduledTime)).toMinutes())}. $taken of ${doses.size} taken so far."
         else -> "$taken of ${doses.size} taken so far."
     }
     val finished = isToday && due == null && taken == doses.size
@@ -618,7 +621,7 @@ private fun lateText(slot: DoseSlot, now: LocalDateTime): String? {
     val lateBy = Duration.between(slot.doses.first().date.atTime(slot.time), now).toMinutes()
     return when {
         slot.doses.none { it.isDue(now) } -> null
-        lateBy >= LATE_AFTER_MINUTES -> "${formatDuration(lateBy)} late"
+        lateBy >= LATE_AFTER_MINUTES -> "${minutes(lateBy)} late"
         else -> "Due now"
     }
 }
@@ -819,25 +822,7 @@ private fun PrnRow(status: PrnMedicationStatus, isToday: Boolean, onLog: () -> U
     }
 }
 
-/** A quiet card on Today. It sits under what's due, because a dose matters more than an update. */
-@Composable
-private fun UpdateCard(update: AvailableUpdate, onUpdate: () -> Unit, onLater: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-    ) {
-        FlowRow(
-            Modifier.padding(start = 20.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Version ${update.version} is available", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(vertical = 8.dp))
-            Row {
-                TextButton(onClick = onLater) { Text("Later") }
-                Button(onClick = onUpdate) { Text("Update") }
-            }
-        }
-    }
-}
+/** "2 h 10 min", "45 min"; never less than a minute. */
+private fun minutes(count: Long) = formatSpan(count.coerceAtLeast(1) * 60_000L)
+
+private val UpdateState.offersUpdate get() = this is UpdateState.Available || this is UpdateState.Downloading || (this is UpdateState.Failed && update != null)

@@ -40,7 +40,7 @@ import io.aravind9643.medtrack.ui.components.BlisterCell
 import io.aravind9643.medtrack.ui.components.Group
 import io.aravind9643.medtrack.ui.components.SettingRow
 import io.aravind9643.medtrack.ui.components.Wordmark
-import io.aravind9643.medtrack.ui.components.arrive
+import io.aravind9643.core.ui.motion.arrive
 import io.aravind9643.medtrack.ui.theme.LocalDoseColors
 import io.aravind9643.core.ui.motion.PageSwitch
 

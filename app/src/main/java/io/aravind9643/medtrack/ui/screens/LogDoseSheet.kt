@@ -35,7 +35,8 @@ import io.aravind9643.medtrack.data.model.DoseStatus
 import io.aravind9643.medtrack.ui.components.Notice
 import io.aravind9643.medtrack.ui.components.PillTile
 import io.aravind9643.medtrack.ui.components.QuietButton
-import io.aravind9643.medtrack.ui.components.TimeDialog
+import io.aravind9643.core.ui.components.TimeDialog
+import io.aravind9643.medtrack.ui.components.LocalIs24Hour
 import io.aravind9643.medtrack.ui.components.clock
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -201,10 +202,9 @@ internal fun LogDoseForm(
     }
 
     if (showTime) {
-        TimeDialog(
-            initial = chosen,
-            onDismiss = { showTime = false },
-            onPick = { chosen = it; showTime = false }
-        )
+        TimeDialog("Taken at", chosen.hour, chosen.minute, LocalIs24Hour.current, onDismiss = { showTime = false }) { h, m ->
+            chosen = LocalTime.of(h, m)
+            showTime = false
+        }
     }
 }

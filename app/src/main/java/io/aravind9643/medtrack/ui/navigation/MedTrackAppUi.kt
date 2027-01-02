@@ -49,9 +49,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -63,13 +63,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.aravind9643.core.ui.motion.Motion
+import io.aravind9643.core.ui.theme.LocalReduceMotion
+import io.aravind9643.core.update.UpdateState
 import io.aravind9643.medtrack.MedTrackApp
 import io.aravind9643.medtrack.R
 import io.aravind9643.medtrack.ui.components.LocalIs24Hour
 import io.aravind9643.medtrack.ui.components.LocalScreenScope
 import io.aravind9643.medtrack.ui.components.LocalSharedScope
 import io.aravind9643.medtrack.ui.components.Settle
-import io.aravind9643.medtrack.ui.screens.AppLockScreen
 import io.aravind9643.medtrack.ui.screens.HistoryScreen
 import io.aravind9643.medtrack.ui.screens.MedicineDetailScreen
 import io.aravind9643.medtrack.ui.screens.MedicineEditorScreen
@@ -80,9 +82,6 @@ import io.aravind9643.medtrack.ui.screens.SettingsScreen
 import io.aravind9643.medtrack.ui.screens.TodayScreen
 import io.aravind9643.medtrack.viewmodel.MainViewModel
 import io.aravind9643.medtrack.viewmodel.MedTrackUiState
-import io.aravind9643.core.ui.motion.Motion
-import io.aravind9643.core.ui.theme.LocalReduceMotion
-import io.aravind9643.core.update.UpdateState
 import java.time.LocalDate
 import kotlinx.coroutines.flow.collectLatest
 
@@ -126,7 +125,6 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var detailId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editorId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var isUnlocked by remember { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -203,11 +201,6 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
         }
     }
 
-    if (uiState.preferences.biometricLockEnabled && !isUnlocked && uiState.preferences.hasCompletedOnboarding) {
-        AppLockScreen(onUnlocked = { isUnlocked = true })
-        return
-    }
-
     CompositionLocalProvider(LocalIs24Hour provides DateFormat.is24HourFormat(context)) {
         if (!uiState.preferences.hasCompletedOnboarding) {
             OnboardingScreen(
@@ -218,7 +211,6 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) requestNotifications()
                 },
                 onFinish = { userName, remindersEnabled ->
-                    isUnlocked = true
                     settingsOpen = false
                     tab = AppTab.TODAY
                     viewModel.completeOnboarding(userName = userName, remindersEnabled = remindersEnabled)
@@ -298,11 +290,8 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
                                             onUndoPrn = viewModel::undoPrnLog,
                                             onAddMedication = { editorId = NEW_MEDICINE },
                                             onOpenSettings = { settingsOpen = true },
-                                            update = (updateState as? UpdateState.Available)?.update
-                                                ?.takeIf { it.version != uiState.preferences.dismissedUpdate },
-                                            // Settings shows the update, with its notes and download.
-                                            onUpdate = { settingsOpen = true },
-                                            onUpdateLater = viewModel::postponeUpdate
+                                            updater = viewModel.updater,
+                                            updateState = updateState
                                         )
                                         AppTab.MEDICINES -> MedicinesScreen(
                                             uiState = uiState,
@@ -351,15 +340,12 @@ fun MedTrackAppUi(uiState: MedTrackUiState, viewModel: MainViewModel) {
                                         theme = theme,
                                         updater = viewModel.updater,
                                         update = updateState,
+                                        lock = (context.applicationContext as MedTrackApp).lock,
                                         onBack = { settingsOpen = false },
                                         actions = SettingsActions(
                                             onTheme = { new -> themeStore.update { new } },
                                             onReminders = viewModel::setRemindersEnabled,
                                             onRefillAlerts = viewModel::setRefillAlertsEnabled,
-                                            onAppLock = { enabled ->
-                                                if (enabled) isUnlocked = true
-                                                viewModel.setBiometricLockEnabled(enabled)
-                                            },
                                             onSnoozeMinutes = viewModel::setSnoozeMinutes,
                                             onUserName = viewModel::setUserName,
                                             // Android stops showing the prompt after two refusals; its settings page always works.

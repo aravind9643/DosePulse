@@ -43,6 +43,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -57,8 +58,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,6 +76,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.aravind9643.core.ui.components.ConfirmDialog
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.TimeDialog
+import io.aravind9643.core.ui.motion.PageSwitch
 import io.aravind9643.medtrack.R
 import io.aravind9643.medtrack.data.local.MedicationEntity
 import io.aravind9643.medtrack.data.model.MealTiming
@@ -87,18 +92,15 @@ import io.aravind9643.medtrack.data.model.formatTimesCsv
 import io.aravind9643.medtrack.data.model.parseDaysCsv
 import io.aravind9643.medtrack.data.model.parseTimesCsv
 import io.aravind9643.medtrack.ui.components.Group
+import io.aravind9643.medtrack.ui.components.LocalIs24Hour
 import io.aravind9643.medtrack.ui.components.PillGlyph
 import io.aravind9643.medtrack.ui.components.QuietButton
 import io.aravind9643.medtrack.ui.components.RowDivider
 import io.aravind9643.medtrack.ui.components.Segmented
 import io.aravind9643.medtrack.ui.components.SettingRow
 import io.aravind9643.medtrack.ui.components.Settle
-import io.aravind9643.medtrack.ui.components.TimeDialog
 import io.aravind9643.medtrack.ui.components.clock
 import io.aravind9643.medtrack.ui.components.pillTint
-import io.aravind9643.core.ui.components.ConfirmDialog
-import io.aravind9643.core.ui.components.CoreTopBar
-import io.aravind9643.core.ui.motion.PageSwitch
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -205,8 +207,10 @@ fun MedicineEditorScreen(
     }
     BackHandler(onBack = ::back)
 
-    Column(Modifier.fillMaxSize().imePadding()) {
-        CoreTopBar(if (editing == null) "Add medicine" else "Edit ${editing.name}", onBack = ::back) {
+    CorePage(
+        if (editing == null) "Add medicine" else "Edit ${editing.name}",
+        onBack = ::back,
+        actions = {
             if (editing != null) {
                 Button(onClick = ::save, enabled = !saving, modifier = Modifier.padding(end = 12.dp)) { Text("Save") }
             } else {
@@ -218,117 +222,120 @@ fun MedicineEditorScreen(
                 )
             }
         }
-        if (editing != null) {
-            PrimaryTabRow(step.ordinal, containerColor = Color.Transparent) {
-                EditorStep.entries.forEach { s ->
-                    Tab(step == s, { step = s }, text = { Text(s.title, style = MaterialTheme.typography.titleSmall) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize().imePadding()) {
+            if (editing != null) {
+                PrimaryTabRow(step.ordinal, containerColor = Color.Transparent) {
+                    EditorStep.entries.forEach { s ->
+                        Tab(step == s, { step = s }, text = { Text(s.title, style = MaterialTheme.typography.titleSmall) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
-        }
 
-        if (editing == null) StepProgress(step)
-        // Steps slide the way you're going.
-        PageSwitch(step, { it.ordinal }, Modifier.weight(1f)) { shown ->
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+            if (editing == null) StepProgress(step)
+            // Steps slide the way you're going.
+            PageSwitch(step, { it.ordinal }, Modifier.weight(1f)) { shown ->
                 Column(
-                    Modifier.widthIn(max = 640.dp).padding(horizontal = 20.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    when (shown) {
-                        EditorStep.WHAT -> {
-                            PillPreview(form, Color(color), name, strength, unit)
-                            Field(
-                                name, { name = it }, "Name",
-                                error = if (showErrors && name.isBlank()) "Enter the name on the label" else null,
-                                capitalize = true
-                            )
-                            Labelled("What does it look like?") {
-                                FormPicker(form, Color(color)) { picked ->
-                                    if (unit == form.defaultUnit) unit = picked.defaultUnit
-                                    form = picked
+                    Column(
+                        Modifier.widthIn(max = 640.dp).padding(horizontal = 20.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp)
+                    ) {
+                        when (shown) {
+                            EditorStep.WHAT -> {
+                                PillPreview(form, Color(color), name, strength, unit)
+                                Field(
+                                    name, { name = it }, "Name",
+                                    error = if (showErrors && name.isBlank()) "Enter the name on the label" else null,
+                                    capitalize = true
+                                )
+                                Labelled("What does it look like?") {
+                                    FormPicker(form, Color(color)) { picked ->
+                                        if (unit == form.defaultUnit) unit = picked.defaultUnit
+                                        form = picked
+                                    }
+                                    ColorPicker(color) { color = it }
                                 }
-                                ColorPicker(color) { color = it }
-                            }
-                            Labelled("Strength on the label", "Optional") {
-                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Field(strength, { strength = it }, "Amount", Modifier.weight(1f), keyboard = KeyboardType.Decimal)
-                                    Field(unit, { unit = it }, "Unit", Modifier.weight(1f))
-                                }
-                            }
-                            Field(
-                                quantity, { quantity = it }, quantityLabel(form),
-                                keyboard = KeyboardType.Decimal,
-                                error = if (showErrors && parsedQuantity == null) "Enter a number above 0" else null
-                            )
-                        }
-
-                        EditorStep.WHEN -> {
-                            Segmented(listOf(false, true), isPrn, { if (it) "As needed" else "On a schedule" }, { isPrn = it })
-                            if (isPrn) {
-                                Labelled("Safe limits", "MedTrack warns you before you log a dose past these. Use the limits from your label or doctor.") {
+                                Labelled("Strength on the label", "Optional") {
                                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Field(maxDaily, { maxDaily = it.filter(Char::isDigit) }, "Most in a day", Modifier.weight(1f), keyboard = KeyboardType.Number)
-                                        Field(minHours, { minHours = it.filter(Char::isDigit) }, "Hours apart", Modifier.weight(1f), keyboard = KeyboardType.Number)
+                                        Field(strength, { strength = it }, "Amount", Modifier.weight(1f), keyboard = KeyboardType.Decimal)
+                                        Field(unit, { unit = it }, "Unit", Modifier.weight(1f))
                                     }
                                 }
-                            } else {
-                                TimesPicker(timesCsv) { timesCsv = it }
-                                DaysPicker(daysCsv) { daysCsv = it }
-                                Group {
-                                    SettingRow("Remind me", "A notification at each time", trailing = { Switch(reminders, { reminders = it }) })
-                                }
+                                Field(
+                                    quantity, { quantity = it }, quantityLabel(form),
+                                    keyboard = KeyboardType.Decimal,
+                                    error = if (showErrors && parsedQuantity == null) "Enter a number above 0" else null
+                                )
                             }
-                            Labelled("Food") {
-                                ChoiceChips(MealTiming.entries, meal, { if (it == MealTiming.ANYTIME) "Doesn't matter" else it.label }) { meal = it }
-                            }
-                            Field(instructions, { instructions = it }, "Instructions (optional)", placeholder = "Take with a full glass of water", lines = 3)
-                        }
 
-                        EditorStep.SUPPLY -> {
-                            Group {
-                                SettingRow("Count what's left", "Goes down as you log, and warns you before you run out", trailing = { Switch(track, { track = it }) })
-                                AnimatedVisibility(track) {
-                                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Field(
-                                            stock, { stock = it.filter(Char::isDigit) }, "Left now", Modifier.weight(1f),
-                                            keyboard = KeyboardType.Number, error = if (showErrors && stock.toIntOrNull() == null) "Enter a number" else null
-                                        )
-                                        Field(
-                                            threshold, { threshold = it.filter(Char::isDigit) }, "Warn me at", Modifier.weight(1f),
-                                            keyboard = KeyboardType.Number, error = if (showErrors && threshold.toIntOrNull() == null) "Enter a number" else null
-                                        )
+                            EditorStep.WHEN -> {
+                                Segmented(listOf(false, true), isPrn, { if (it) "As needed" else "On a schedule" }, { isPrn = it })
+                                if (isPrn) {
+                                    Labelled("Safe limits", "MedTrack warns you before you log a dose past these. Use the limits from your label or doctor.") {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            Field(maxDaily, { maxDaily = it.filter(Char::isDigit) }, "Most in a day", Modifier.weight(1f), keyboard = KeyboardType.Number)
+                                            Field(minHours, { minHours = it.filter(Char::isDigit) }, "Hours apart", Modifier.weight(1f), keyboard = KeyboardType.Number)
+                                        }
+                                    }
+                                } else {
+                                    TimesPicker(timesCsv) { timesCsv = it }
+                                    DaysPicker(daysCsv) { daysCsv = it }
+                                    Group {
+                                        SettingRow("Remind me", "A notification at each time", trailing = { Switch(reminders, { reminders = it }) })
                                     }
                                 }
+                                Labelled("Food") {
+                                    ChoiceChips(MealTiming.entries, meal, { if (it == MealTiming.ANYTIME) "Doesn't matter" else it.label }) { meal = it }
+                                }
+                                Field(instructions, { instructions = it }, "Instructions (optional)", placeholder = "Take with a full glass of water", lines = 3)
                             }
-                            ExpiryPicker(expiry, today) { expiry = it }
-                            Field(prescriber, { prescriber = it }, "Doctor or pharmacy (optional)", lines = 3)
+
+                            EditorStep.SUPPLY -> {
+                                Group {
+                                    SettingRow("Count what's left", "Goes down as you log, and warns you before you run out", trailing = { Switch(track, { track = it }) })
+                                    AnimatedVisibility(track) {
+                                        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            Field(
+                                                stock, { stock = it.filter(Char::isDigit) }, "Left now", Modifier.weight(1f),
+                                                keyboard = KeyboardType.Number, error = if (showErrors && stock.toIntOrNull() == null) "Enter a number" else null
+                                            )
+                                            Field(
+                                                threshold, { threshold = it.filter(Char::isDigit) }, "Warn me at", Modifier.weight(1f),
+                                                keyboard = KeyboardType.Number, error = if (showErrors && threshold.toIntOrNull() == null) "Enter a number" else null
+                                            )
+                                        }
+                                    }
+                                }
+                                ExpiryPicker(expiry, today) { expiry = it }
+                                Field(prescriber, { prescriber = it }, "Doctor or pharmacy (optional)", lines = 3)
+                            }
                         }
                     }
                 }
             }
-        }
 
-        if (editing == null) {
-            val last = step == EditorStep.SUPPLY
-            Button(
-                onClick = {
-                    when {
-                        last -> save()
-                        step == EditorStep.WHAT && !whatValid -> showErrors = true
-                        else -> { showErrors = false; step = EditorStep.entries[step.ordinal + 1] }
-                    }
-                },
-                enabled = !saving,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .widthIn(max = 640.dp)
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-                    .heightIn(min = 56.dp)
-            ) { Text(if (last) "Add ${name.trim()}" else "Next", maxLines = 1) }
+            if (editing == null) {
+                val last = step == EditorStep.SUPPLY
+                Button(
+                    onClick = {
+                        when {
+                            last -> save()
+                            step == EditorStep.WHAT && !whatValid -> showErrors = true
+                            else -> { showErrors = false; step = EditorStep.entries[step.ordinal + 1] }
+                        }
+                    },
+                    enabled = !saving,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .widthIn(max = 640.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        .heightIn(min = 56.dp)
+                ) { Text(if (last) "Add ${name.trim()}" else "Next", maxLines = 1) }
+            }
         }
     }
 
@@ -539,7 +546,13 @@ private fun TimesPicker(timesCsv: String, onChange: (String) -> Unit) {
                 SettingRow(
                     clock(time),
                     onClick = { editingIndex = i },
-                    trailing = { Text("Change", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
+                    trailing = {
+                        if (times.size > 1) {
+                            IconButton(onClick = { onChange(formatTimesCsv(times - time)) }) { Icon(painterResource(R.drawable.ic_close), "Remove ${clock(time)}") }
+                        } else {
+                            Text("Change", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
                 )
             }
             RowDivider()
@@ -550,14 +563,12 @@ private fun TimesPicker(timesCsv: String, onChange: (String) -> Unit) {
     }
     if (editingIndex != NONE) {
         val current = times.getOrNull(editingIndex)
-        TimeDialog(
-            initial = current ?: LocalTime.of(12, 0),
-            onDismiss = { editingIndex = NONE },
-            onPick = { picked -> onChange(formatTimesCsv(times - setOfNotNull(current) + picked)); editingIndex = NONE },
-            onRemove = if (current != null && times.size > 1) {
-                { onChange(formatTimesCsv(times - current)); editingIndex = NONE }
-            } else null
-        )
+        val start = current ?: LocalTime.of(12, 0)
+        TimeDialog(if (current == null) "Add a time" else "Change time", start.hour, start.minute, LocalIs24Hour.current, onDismiss = { editingIndex = NONE }) { h, m ->
+            val picked = LocalTime.of(h, m)
+            onChange(formatTimesCsv(times - setOfNotNull(current) + picked))
+            editingIndex = NONE
+        }
     }
 }
 

@@ -4,8 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -18,8 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -28,6 +28,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.aravind9643.core.ui.components.CoreTopBar
+import io.aravind9643.core.ui.components.EmptyState
+import io.aravind9643.core.ui.components.SearchBox
+import io.aravind9643.core.ui.motion.arrive
 import io.aravind9643.medtrack.R
 import io.aravind9643.medtrack.data.local.MedicationEntity
 import io.aravind9643.medtrack.data.model.daysOfSupply
@@ -41,13 +45,9 @@ import io.aravind9643.medtrack.ui.components.Notice
 import io.aravind9643.medtrack.ui.components.PageList
 import io.aravind9643.medtrack.ui.components.PillTile
 import io.aravind9643.medtrack.ui.components.RowDivider
-import io.aravind9643.medtrack.ui.components.arrive
 import io.aravind9643.medtrack.ui.components.clock
 import io.aravind9643.medtrack.ui.components.formOrDefault
 import io.aravind9643.medtrack.viewmodel.MedTrackUiState
-import io.aravind9643.core.ui.components.CoreTopBar
-import io.aravind9643.core.ui.components.EmptyState
-import io.aravind9643.core.ui.components.SearchBox
 import java.time.LocalDate
 
 /** Below this many medicines the whole list is visible at a glance and search is just clutter. */
@@ -93,8 +93,8 @@ fun MedicinesScreen(
             if (!uiState.isLoaded) return@PageList
             if (meds.isEmpty()) {
                 item(key = "empty") {
-                    Box(Modifier.fillParentMaxHeight(0.8f)) {
-                        EmptyState(ImageVector.vectorResource(R.drawable.ic_pill), "No medicines yet", "Add tablets, liquids, inhalers or anything else you take, on a schedule or as needed.", action = "Add medicine", onAction = onAdd)
+                    Box(Modifier.fillParentMaxHeight(0.8f), Alignment.Center) {
+                        EmptyState(ImageVector.vectorResource(R.drawable.ic_pill), "No medicines yet", "Add tablets, liquids, inhalers or anything else you take, on a schedule or as needed.", action = "Add medicine", onAction = onAdd, fill = false)
                     }
                 }
                 return@PageList
@@ -105,9 +105,7 @@ fun MedicinesScreen(
                 }
                 if (shown.isEmpty()) {
                     item(key = "no_match") {
-                        Box(Modifier.fillParentMaxHeight(0.6f)) {
-                            EmptyState(ImageVector.vectorResource(R.drawable.ic_search), "No match for \"${query.trim()}\"", "Check the spelling, or clear the search.")
-                        }
+                        EmptyState(ImageVector.vectorResource(R.drawable.ic_search), "No match for \"${query.trim()}\"", "Check the spelling, or clear the search.", fill = false)
                     }
                 }
             }

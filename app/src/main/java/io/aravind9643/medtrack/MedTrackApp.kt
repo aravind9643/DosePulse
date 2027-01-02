@@ -1,12 +1,13 @@
 package io.aravind9643.medtrack
 
 import android.app.Application
+import io.aravind9643.core.lock.AppLock
+import io.aravind9643.core.ui.theme.ThemeStore
+import io.aravind9643.core.update.AppUpdater
 import io.aravind9643.medtrack.data.local.AppDatabase
 import io.aravind9643.medtrack.data.prefs.AppPreferences
 import io.aravind9643.medtrack.data.repository.MedicationRepository
 import io.aravind9643.medtrack.notifications.NotificationHelper
-import io.aravind9643.core.ui.theme.ThemeStore
-import io.aravind9643.core.update.AppUpdater
 
 class MedTrackApp : Application() {
     lateinit var database: AppDatabase
@@ -21,6 +22,9 @@ class MedTrackApp : Application() {
     /** Starts from the theme and wallpaper-colour choice made in 1.0, so nobody loses it. */
     val themeStore: ThemeStore by lazy { ThemeStore(this, preferences.legacyTheme()) }
 
+    lateinit var lock: AppLock
+        private set
+
     val updater: AppUpdater by lazy { AppUpdater(this, "aravind9643/medtrack-android", "MedTrack", BuildConfig.VERSION_NAME) }
 
     override fun onCreate() {
@@ -28,6 +32,13 @@ class MedTrackApp : Application() {
         database = AppDatabase.getInstance(this)
         repository = MedicationRepository(database)
         preferences = AppPreferences(this)
-        NotificationHelper.ensureChannel(this)
+        lock = AppLock(this)
+        if (preferences.takeLegacyLock()) {
+            lock.setEnabled(true)
+            // A lock that was on before has to hold from the very first screen, like the old one did.
+            lock.onStop()
+            lock.onStart()
+        }
+        NotificationHelper.ensureChannels(this)
     }
 }

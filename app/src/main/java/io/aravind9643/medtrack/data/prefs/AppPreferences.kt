@@ -10,13 +10,10 @@ import kotlinx.coroutines.flow.asStateFlow
 data class UserPreferences(
     val remindersEnabled: Boolean = true,
     val refillAlertsEnabled: Boolean = true,
-    val biometricLockEnabled: Boolean = false,
     val snoozeMinutes: Int = 10,
     val userName: String = "",
     val hasCompletedOnboarding: Boolean = false,
-    val autoUpdateCheck: Boolean = true,
-    /** The version of an update the user put off; not offered on Today again. */
-    val dismissedUpdate: String = ""
+    val autoUpdateCheck: Boolean = true
 )
 
 class AppPreferences(context: Context) {
@@ -29,12 +26,10 @@ class AppPreferences(context: Context) {
         return UserPreferences(
             remindersEnabled = prefs.getBoolean(KEY_REMINDERS_ENABLED, true),
             refillAlertsEnabled = prefs.getBoolean(KEY_REFILL_ALERTS_ENABLED, true),
-            biometricLockEnabled = prefs.getBoolean(KEY_BIOMETRIC_LOCK, false),
             snoozeMinutes = prefs.getInt(KEY_SNOOZE_MINUTES, 10),
             userName = prefs.getString(KEY_USER_NAME, "") ?: "",
             hasCompletedOnboarding = prefs.getBoolean(KEY_ONBOARDING_DONE, false),
-            autoUpdateCheck = prefs.getBoolean(KEY_AUTO_UPDATE, true),
-            dismissedUpdate = prefs.getString(KEY_DISMISSED_UPDATE, "") ?: ""
+            autoUpdateCheck = prefs.getBoolean(KEY_AUTO_UPDATE, true)
         )
     }
 
@@ -58,9 +53,11 @@ class AppPreferences(context: Context) {
         _state.value = readState()
     }
 
-    fun setBiometricLockEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_BIOMETRIC_LOCK, enabled).apply()
-        _state.value = readState()
+    /** The app lock of 1.0.0, read once so the shared lock can take over; afterwards it is gone. */
+    fun takeLegacyLock(): Boolean {
+        val on = prefs.getBoolean(KEY_BIOMETRIC_LOCK, false)
+        prefs.edit().remove(KEY_BIOMETRIC_LOCK).apply()
+        return on
     }
 
     fun setSnoozeMinutes(minutes: Int) {
@@ -83,11 +80,6 @@ class AppPreferences(context: Context) {
         _state.value = readState()
     }
 
-    fun setDismissedUpdate(version: String) {
-        prefs.edit().putString(KEY_DISMISSED_UPDATE, version).apply()
-        _state.value = readState()
-    }
-
     var lastUpdateCheckMillis: Long
         get() = prefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
         set(value) = prefs.edit().putLong(KEY_LAST_UPDATE_CHECK, value).apply()
@@ -102,7 +94,6 @@ class AppPreferences(context: Context) {
         private const val KEY_SNOOZE_MINUTES = "snooze_minutes"
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_AUTO_UPDATE = "auto_update_check"
-        private const val KEY_DISMISSED_UPDATE = "dismissed_update_version"
         private const val KEY_LAST_UPDATE_CHECK = "last_update_check"
         private const val KEY_ONBOARDING_DONE = "has_completed_onboarding"
     }

@@ -1,6 +1,5 @@
 package io.aravind9643.medtrack.notifications
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -8,13 +7,15 @@ import android.content.Intent
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import io.aravind9643.core.format.formatClock
+import io.aravind9643.core.ui.notify.ensureChannel
 import io.aravind9643.medtrack.MainActivity
 import io.aravind9643.medtrack.R
-import io.aravind9643.medtrack.data.model.formatClock
 import java.time.LocalTime
 import kotlin.math.abs
 
 object NotificationHelper {
+    // Channel ids are stored by Android with the person's sound and priority choices; they keep their first names.
     const val CHANNEL_ID = "dosepulse_reminders"
     const val CHANNEL_NAME = "Dose reminders"
     const val REFILL_CHANNEL_ID = "dosepulse_refills"
@@ -33,27 +34,9 @@ object NotificationHelper {
     const val EXTRA_SNOOZE_MINUTES = "extra_snooze_minutes"
 
     /** Safe to repeat: it refreshes the wording and leaves the user's own sound and priority choices alone. */
-    fun ensureChannel(context: Context) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "When a dose is due."
-                enableVibration(true)
-            }
-        )
-        manager.createNotificationChannel(
-            NotificationChannel(
-                REFILL_CHANNEL_ID,
-                REFILL_CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply {
-                description = "When a medicine is running low."
-            }
-        )
+    fun ensureChannels(context: Context) {
+        ensureChannel(context, CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH, "When a dose is due.")
+        ensureChannel(context, REFILL_CHANNEL_ID, REFILL_CHANNEL_NAME, NotificationManager.IMPORTANCE_DEFAULT, "When a medicine is running low.")
     }
 
     fun notificationIdForSlot(medicationId: Long, timeSlot: String): Int {
@@ -71,7 +54,7 @@ object NotificationHelper {
         epochDay: Long,
         snoozeMinutes: Int
     ) {
-        ensureChannel(context)
+        ensureChannels(context)
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -114,7 +97,7 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val due = runCatching { formatClock(LocalTime.parse(timeSlot), DateFormat.is24HourFormat(context)) }.getOrDefault(timeSlot)
+        val due = runCatching { LocalTime.parse(timeSlot).let { formatClock(it.hour, it.minute, DateFormat.is24HourFormat(context)) } }.getOrDefault(timeSlot)
         val text = "$doseLabel, due at $due"
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_medtrack)
@@ -139,7 +122,7 @@ object NotificationHelper {
         medicationName: String,
         stockCount: Int
     ) {
-        ensureChannel(context)
+        ensureChannels(context)
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }

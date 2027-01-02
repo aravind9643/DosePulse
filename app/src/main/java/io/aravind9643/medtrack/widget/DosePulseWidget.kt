@@ -26,13 +26,13 @@ import androidx.glance.material3.ColorProviders
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import io.aravind9643.core.format.formatClock
+import io.aravind9643.core.ui.theme.Accent
+import io.aravind9643.core.ui.theme.colorSchemeFrom
 import io.aravind9643.medtrack.MainActivity
 import io.aravind9643.medtrack.MedTrackApp
 import io.aravind9643.medtrack.data.model.DoseStatus
-import io.aravind9643.medtrack.data.model.formatClock
 import io.aravind9643.medtrack.data.repository.AdherenceCalculator
-import io.aravind9643.core.ui.theme.Accent
-import io.aravind9643.core.ui.theme.colorSchemeFrom
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,7 +46,7 @@ class DosePulseWidget : GlanceAppWidget() {
             val schedule = AdherenceCalculator.buildScheduleForDate(LocalDate.now(), meds, logs)
             val taken = schedule.count { it.status == DoseStatus.TAKEN }
             val next = schedule.firstOrNull { it.status == DoseStatus.UPCOMING }
-            Triple(taken, schedule.size, next?.let { "${it.medication.name}, ${formatClock(it.scheduledTime, DateFormat.is24HourFormat(context))}" })
+            Triple(taken, schedule.size, next?.let { "${it.medication.name}, ${formatClock(it.scheduledTime.hour, it.scheduledTime.minute, DateFormat.is24HourFormat(context))}" })
         }
 
         val useWallpaper = app.themeStore.settings.value.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S

@@ -53,16 +53,6 @@ val Settle = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 /** The part of a 0..1 timeline between [from] and [to], itself as 0..1. */
 fun phase(t: Float, from: Float, to: Float): Float = ((t - from) / (to - from)).coerceIn(0f, 1f)
 
-/** Rises into place once, in [order], the first time it is shown. Scrolling back doesn't replay it. */
-fun Modifier.arrive(order: Int): Modifier = composed {
-    if (LocalReduceMotion.current) return@composed Modifier
-    val progress = rememberGrowth(1f, delayMillis = 35 * order.coerceAtMost(8), durationMillis = 420)
-    graphicsLayer {
-        alpha = phase(progress.value, 0f, 0.7f)
-        translationY = (1f - progress.value) * 28.dp.toPx()
-    }
-}
-
 /** Grows from zero the first time, then follows [target]. */
 @Composable
 fun rememberGrowth(target: Float, delayMillis: Int = 0, durationMillis: Int = 750): State<Float> {

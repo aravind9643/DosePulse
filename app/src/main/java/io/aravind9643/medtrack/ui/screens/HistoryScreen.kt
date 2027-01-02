@@ -11,8 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -41,6 +41,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.aravind9643.core.ui.components.CoreTopBar
+import io.aravind9643.core.ui.components.EmptyState
+import io.aravind9643.core.ui.motion.arrive
 import io.aravind9643.medtrack.R
 import io.aravind9643.medtrack.data.local.DoseLogEntity
 import io.aravind9643.medtrack.data.model.AdherenceSummary
@@ -55,16 +58,13 @@ import io.aravind9643.medtrack.ui.components.PillGlyph
 import io.aravind9643.medtrack.ui.components.QuietButton
 import io.aravind9643.medtrack.ui.components.RowDivider
 import io.aravind9643.medtrack.ui.components.Segmented
-import io.aravind9643.medtrack.ui.components.arrive
-import io.aravind9643.medtrack.ui.components.dayMark
 import io.aravind9643.medtrack.ui.components.clock
+import io.aravind9643.medtrack.ui.components.dayMark
 import io.aravind9643.medtrack.ui.components.formOrDefault
 import io.aravind9643.medtrack.ui.components.phase
 import io.aravind9643.medtrack.ui.components.rememberGrowth
 import io.aravind9643.medtrack.ui.theme.LocalDoseColors
 import io.aravind9643.medtrack.viewmodel.MedTrackUiState
-import io.aravind9643.core.ui.components.CoreTopBar
-import io.aravind9643.core.ui.components.EmptyState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -96,8 +96,8 @@ fun HistoryScreen(
             if (!uiState.isLoaded) return@PageList
             if (uiState.allLogs.isEmpty()) {
                 item(key = "empty") {
-                    Box(Modifier.fillParentMaxHeight(0.8f)) {
-                        EmptyState(ImageVector.vectorResource(R.drawable.ic_history), "Your history starts with one dose", "Log a dose on Today and it's recorded here, ready to share with your doctor.")
+                    Box(Modifier.fillParentMaxHeight(0.8f), Alignment.Center) {
+                        EmptyState(ImageVector.vectorResource(R.drawable.ic_history), "Your history starts with one dose", "Log a dose on Today and it's recorded here, ready to share with your doctor.", fill = false)
                     }
                 }
                 return@PageList

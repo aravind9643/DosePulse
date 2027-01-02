@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -37,11 +39,15 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.aravind9643.core.ui.components.ConfirmDialog
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.InfoRow
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.core.ui.motion.arrive
 import io.aravind9643.medtrack.data.local.MedicationEntity
 import io.aravind9643.medtrack.data.model.formatExpiryLabel
 import io.aravind9643.medtrack.data.repository.AdherenceCalculator
 import io.aravind9643.medtrack.ui.components.DayPip
-import io.aravind9643.medtrack.ui.components.FactRow
 import io.aravind9643.medtrack.ui.components.Group
 import io.aravind9643.medtrack.ui.components.Notice
 import io.aravind9643.medtrack.ui.components.PageList
@@ -49,7 +55,6 @@ import io.aravind9643.medtrack.ui.components.PillGlyph
 import io.aravind9643.medtrack.ui.components.QuietButton
 import io.aravind9643.medtrack.ui.components.RowDivider
 import io.aravind9643.medtrack.ui.components.Settle
-import io.aravind9643.medtrack.ui.components.arrive
 import io.aravind9643.medtrack.ui.components.dayMark
 import io.aravind9643.medtrack.ui.components.formOrDefault
 import io.aravind9643.medtrack.ui.components.phase
@@ -57,8 +62,6 @@ import io.aravind9643.medtrack.ui.components.pillTint
 import io.aravind9643.medtrack.ui.components.rememberGrowth
 import io.aravind9643.medtrack.ui.components.sharedPill
 import io.aravind9643.medtrack.viewmodel.MedTrackUiState
-import io.aravind9643.core.ui.components.ConfirmDialog
-import io.aravind9643.core.ui.components.CoreTopBar
 
 @Composable
 fun MedicineDetailScreen(
@@ -74,9 +77,8 @@ fun MedicineDetailScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     val today = uiState.today
 
-    Column(Modifier.fillMaxSize()) {
-        CoreTopBar("", onBack = onBack) { FilledTonalButton(onClick = onEdit, Modifier.padding(end = 12.dp)) { Text("Edit") } }
-        PageList {
+    CorePage("", onBack = onBack, actions = { FilledTonalButton(onClick = onEdit, Modifier.padding(end = 12.dp)) { Text("Edit") } }) { padding ->
+        PageList(Modifier.padding(padding)) {
             item {
                 Row(
                     Modifier
@@ -135,7 +137,7 @@ fun MedicineDetailScreen(
                 }
             }
             item {
-                Group(Modifier.arrive(4), title = "Details") {
+                SettingsGroup("Details", Modifier.arrive(4)) {
                     val facts = buildList {
                         add("When" to scheduleText(medication))
                         if (!medication.isPrn) add("Reminders" to if (medication.remindersEnabled && !medication.isPaused) "On" else "Off")
@@ -143,10 +145,7 @@ fun MedicineDetailScreen(
                         if (medication.instructions.isNotBlank()) add("Instructions" to medication.instructions)
                         if (medication.prescriberNotes.isNotBlank()) add("Doctor or pharmacy" to medication.prescriberNotes)
                     }
-                    facts.forEachIndexed { i, (label, value) ->
-                        if (i > 0) RowDivider()
-                        FactRow(label, value)
-                    }
+                    facts.forEachIndexed { i, (label, value) -> InfoRow(label, i, facts.size, subtitle = value) }
                 }
             }
             item {
@@ -172,6 +171,8 @@ fun MedicineDetailScreen(
             message = "Its schedule, reminders and entire dose history go too. To stop taking it but keep the history, pause it instead.",
             confirm = "Delete",
             onDismiss = { confirmDelete = false },
+            icon = Icons.Rounded.Delete,
+            destructive = true,
             onConfirm = onDelete
         )
     }

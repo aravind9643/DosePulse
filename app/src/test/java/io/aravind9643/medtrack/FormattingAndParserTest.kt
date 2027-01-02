@@ -1,5 +1,6 @@
 package io.aravind9643.medtrack
 
+import io.aravind9643.core.format.formatClock
 import io.aravind9643.medtrack.data.model.MedicationForm
 import io.aravind9643.medtrack.data.model.escapeCsvField
 import io.aravind9643.medtrack.data.model.formatCooldownRemaining
@@ -7,7 +8,6 @@ import io.aravind9643.medtrack.data.model.formatDaysCsv
 import io.aravind9643.medtrack.data.model.formatDaysSummary
 import io.aravind9643.medtrack.data.model.formatDoseQuantity
 import io.aravind9643.medtrack.data.model.formatExpiryLabel
-import io.aravind9643.medtrack.data.model.formatTime12h
 import io.aravind9643.medtrack.data.model.formatTimesCsv
 import io.aravind9643.medtrack.data.model.parseDaysCsv
 import io.aravind9643.medtrack.data.model.parseTimesCsv
@@ -48,10 +48,10 @@ class FormattingAndParserTest {
     }
 
     @Test
-    fun formatTime12h_formatsEdgeHours() {
-        assertEquals("12:00 AM", formatTime12h(LocalTime.of(0, 0)))
-        assertEquals("12:30 PM", formatTime12h(LocalTime.of(12, 30)))
-        assertEquals("8:05 PM", formatTime12h(LocalTime.of(20, 5)))
+    fun clock_formatsEdgeHoursIn12HourTime() {
+        assertEquals("12:00 AM", formatClock(0, 0, is24Hour = false))
+        assertEquals("12:30 PM", formatClock(12, 30, is24Hour = false))
+        assertEquals("8:05 PM", formatClock(20, 5, is24Hour = false))
     }
 
     @Test

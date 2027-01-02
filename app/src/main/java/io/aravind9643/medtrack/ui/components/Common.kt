@@ -31,8 +31,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -58,15 +58,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.aravind9643.core.format.formatClock
 import io.aravind9643.medtrack.R
-import io.aravind9643.medtrack.data.model.formatClock
 import java.time.LocalTime
 
 /** Follows the device's 12/24-hour setting. */
 val LocalIs24Hour = staticCompositionLocalOf { false }
 
 @Composable
-fun clock(time: LocalTime): String = formatClock(time, LocalIs24Hour.current)
+fun clock(time: LocalTime): String = formatClock(time.hour, time.minute, LocalIs24Hour.current)
 
 /** Page scaffold shared by every scrolling screen; the column stops growing on tablets. */
 @Composable
@@ -152,22 +152,6 @@ fun SettingRow(
             }
         }
         trailing?.invoke()
-    }
-}
-
-@Composable
-fun FactRow(label: String, value: String) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.38f)
-        )
-        Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.62f))
     }
 }
 

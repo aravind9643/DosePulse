@@ -64,8 +64,6 @@ dependencies {
     implementation(core.androidx.room.ktx)
     ksp(core.androidx.room.compiler)
 
-    implementation(core.androidx.biometric.compose)
-
     implementation(core.androidx.glance.appwidget)
     implementation(core.androidx.glance.material3)
 

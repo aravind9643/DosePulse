@@ -1,6 +1,7 @@
 package io.aravind9643.medtrack.data.model
 
 import androidx.compose.ui.graphics.Color
+import io.aravind9643.core.format.formatClock
 import io.aravind9643.medtrack.R
 import io.aravind9643.medtrack.data.local.MedicationEntity
 import java.time.DayOfWeek
@@ -130,31 +131,6 @@ fun formatDoseQuantity(quantity: Double, form: MedicationForm): String {
     return "$qtyText $unitLabel"
 }
 
-fun formatTime12h(time: LocalTime): String {
-    val hour12 = when {
-        time.hour == 0 -> 12
-        time.hour > 12 -> time.hour - 12
-        else -> time.hour
-    }
-    val amPm = if (time.hour < 12) "AM" else "PM"
-    return "%d:%02d %s".format(hour12, time.minute, amPm)
-}
-
-fun formatClock(time: LocalTime, is24Hour: Boolean): String =
-    if (is24Hour) "%02d:%02d".format(time.hour, time.minute) else formatTime12h(time)
-
-/** "2 h 10 min", "45 min". */
-fun formatDuration(totalMinutes: Long): String {
-    val minutes = totalMinutes.coerceAtLeast(1)
-    val h = minutes / 60
-    val m = minutes % 60
-    return when {
-        h == 0L -> "$m min"
-        m == 0L -> "$h h"
-        else -> "$h h $m min"
-    }
-}
-
 /** How many whole days the current stock covers, or null when that can't be known. */
 fun daysOfSupply(med: MedicationEntity): Int? {
     if (!med.trackInventory || med.isPrn) return null
@@ -179,7 +155,7 @@ fun formatExpiryLabel(expiryEpochDay: Long?, today: LocalDate = LocalDate.now())
 
 fun formatEpochMillisTime(epochMillis: Long, zoneId: ZoneId = ZoneId.systemDefault()): String {
     val time = Instant.ofEpochMilli(epochMillis).atZone(zoneId).toLocalTime()
-    return formatTime12h(time)
+    return formatClock(time.hour, time.minute, is24Hour = false)
 }
 
 fun formatCooldownRemaining(nextAllowedMillis: Long, nowMillis: Long): String {

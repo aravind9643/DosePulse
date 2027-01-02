@@ -3,6 +3,7 @@ package io.aravind9643.medtrack.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.aravind9643.core.update.UpdateState
 import io.aravind9643.medtrack.BuildConfig
 import io.aravind9643.medtrack.MedTrackApp
 import io.aravind9643.medtrack.data.local.DoseLogEntity
@@ -20,8 +21,6 @@ import io.aravind9643.medtrack.data.repository.AdherenceCalculator
 import io.aravind9643.medtrack.notifications.AlarmScheduler
 import io.aravind9643.medtrack.notifications.NotificationHelper
 import io.aravind9643.medtrack.widget.DosePulseWidgetUpdater
-import io.aravind9643.core.update.AvailableUpdate
-import io.aravind9643.core.update.UpdateState
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -186,7 +185,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { updater.check() }
     }
 
-    fun postponeUpdate(update: AvailableUpdate) = prefs.setDismissedUpdate(update.version)
     fun setAutoUpdateCheck(enabled: Boolean) = prefs.setAutoUpdateCheck(enabled)
 
     fun selectDate(date: LocalDate) {
@@ -349,11 +347,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setRefillAlertsEnabled(enabled: Boolean) {
         prefs.setRefillAlertsEnabled(enabled)
         _events.tryEmit(UiEvent(if (enabled) "Refill alerts enabled" else "Refill alerts paused"))
-    }
-
-    fun setBiometricLockEnabled(enabled: Boolean) {
-        prefs.setBiometricLockEnabled(enabled)
-        _events.tryEmit(UiEvent(if (enabled) "App lock enabled" else "App lock disabled"))
     }
 
     fun setSnoozeMinutes(minutes: Int) {
