@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToString
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -27,7 +28,14 @@ class IntroTest {
     private val app get() = compose.activity.application as MedTrackApplication
 
     @Test fun showsOnFirstLaunchAndNotAfterFinishing() {
-        compose.waitUntilAtLeastOneExists(hasText("Press the pill", substring = true), FIRST_FRAME)
+        try {
+            compose.waitUntilAtLeastOneExists(hasText("Press the pill", substring = true), FIRST_FRAME)
+        } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+            // Says what was on screen instead, which is what a CI failure needs.
+            val roots = compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true)
+            val screen = (0 until roots.fetchSemanticsNodes().size).joinToString("\n") { roots[it].printToString() }
+            throw AssertionError("The tour did not open. On screen:\n$screen", e)
+        }
         assertTrue(app.intro.shouldShow)
 
         // The pack on the first page can be tried out.
