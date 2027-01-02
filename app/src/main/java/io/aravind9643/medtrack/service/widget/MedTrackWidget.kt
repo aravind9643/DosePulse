@@ -91,7 +91,7 @@ class MedTrackWidget : GlanceAppWidget() {
     }
 }
 
-class MedTrackWidgetReceiver : GlanceAppWidgetReceiver() {
+open class MedTrackWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = MedTrackWidget()
 }
 

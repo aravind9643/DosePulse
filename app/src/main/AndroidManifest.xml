@@ -44,7 +44,7 @@
 
         <!-- Keeps its original name so widgets already on home screens survive updates. -->
         <receiver
-            android:name=".service.widget.MedTrackWidgetReceiver"
+            android:name=".widget.DosePulseWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_title">
             <intent-filter>
