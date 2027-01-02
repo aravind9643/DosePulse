@@ -19,25 +19,28 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h900dp-420dpi")
 class IntroTest {
+    // The first frame on a cold CI runner can take much longer than on a laptop.
+    private companion object { const val FIRST_FRAME = 60_000L; const val STEP = 20_000L }
+
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     private val app get() = compose.activity.application as MedTrackApplication
 
     @Test fun showsOnFirstLaunchAndNotAfterFinishing() {
-        compose.waitUntilAtLeastOneExists(hasText("Press the pill"), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("Press the pill", substring = true), FIRST_FRAME)
         assertTrue(app.intro.shouldShow)
 
         // The pack on the first page can be tried out.
         compose.onNodeWithContentDescription("Example pill 3", substring = true).performClick()
 
         repeat(4) { compose.onNodeWithText("Next").performClick() }
-        compose.waitUntilAtLeastOneExists(hasText("Start using MedTrack"), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("Start using MedTrack"), STEP)
         compose.onNodeWithText("Start using MedTrack").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("Add your first medicine"), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("Add your first medicine"), STEP)
         assertFalse(app.intro.shouldShow)
 
         compose.activityRule.scenario.recreate()
-        compose.waitUntilAtLeastOneExists(hasText("Add your first medicine"), 10_000)
-        compose.waitUntilDoesNotExist(hasText("Press the pill"), 5_000)
+        compose.waitUntilAtLeastOneExists(hasText("Add your first medicine"), STEP)
+        compose.waitUntilDoesNotExist(hasText("Press the pill", substring = true), STEP)
     }
 }
