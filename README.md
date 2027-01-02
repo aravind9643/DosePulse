@@ -18,6 +18,9 @@ These are rendered from the app's own code by `ScreenshotTest`, with sample data
 
 ## Features
 
+- **A short tour on first launch**
+  - Five pages: press a pill on a real blister pack to try the one gesture MedTrack is built on, then reminders, history and refills, and last the reminders switch and your first name
+  - Replay it any time from Settings > About > Tutorial
 - **Today**
   - Doses grouped by time, with the group that's due highlighted and labelled when it's late
   - One press to log a dose, **Take all** for a whole group, and Undo
@@ -40,9 +43,9 @@ These are rendered from the app's own code by `ScreenshotTest`, with sample data
   - Checks this repository's latest GitHub release once a day (can be turned off in Settings) and shows what's new
   - Uses the shared updater from [android-core](https://github.com/aravind9643/android-core): the download must match the checksum GitHub publishes, be MedTrack, and carry the same signing key; Android then asks before installing
   - The only thing that uses the network; nothing about you or your medicines is sent
-- **Privacy, Biometric Lock & Data Portability**
+- **Privacy, App Lock & Data Portability**
   - 100% offline Room SQLite database (v2 with safe `MIGRATION_1_2` and exported schemas)
-  - Optional **Biometric / Device Credential App Lock** (`androidx.biometric:biometric-compose:1.4.0`)
+  - Optional **App lock** (fingerprint, face or screen lock) from android-core's `core-lock`; it locks again when you leave the app
   - Save & restore full **JSON backups** via Android Storage Access Framework, share JSON, and export **clinical CSV adherence reports** for doctor visits
 - **Reliable Local Reminders**
   - Scheduled `AlarmManager` notifications with Android 12+ exact alarm fallback and deterministic slot IDs
@@ -53,12 +56,27 @@ These are rendered from the app's own code by `ScreenshotTest`, with sample data
 
 | Layer | Technology |
 | :--- | :--- |
-| UI | Jetpack Compose, Material 3 Expressive, Glance (`1.2.0`); theme, components, motion and updater from [android-core](https://github.com/aravind9643/android-core) (`1.0.0`) |
+| UI | Jetpack Compose, Material 3 Expressive, Glance; theme, pages, components, intro, motion, formatting and updater from [android-core](https://github.com/aravind9643/android-core) (`1.1.0`) |
 | Architecture | MVVM, Kotlin Coroutines & StateFlow |
-| Database | Room (`2.8.5`, schema v2 with exported JSON schemas) + KSP (`2.3.16`) |
-| Security | `androidx.biometric:biometric-compose:1.4.0` |
+| Database | Room (schema v2 with exported JSON schemas) + KSP |
+| Security | android-core `core-lock` |
 | Reminders | `AlarmManager`, `NotificationCompat`, `BroadcastReceiver` |
-| Build | AGP `9.5.3`, Kotlin `2.5.0`, Gradle `9.9.4`, JDK 21, `compileSdk 37.2`, R8 minification |
+| Build | android-core's `io.aravind9643.android-app` plugin and `core` version catalog (SDK levels, JDK 21, R8, signing, APK names) |
+
+## Project Structure
+
+Follows the "App structure" standard in [android-core's README](https://github.com/aravind9643/android-core#app-structure):
+
+```
+io.aravind9643.medtrack
+├── MedTrackApplication.kt, MainActivity.kt
+├── app/         AppRoot (navigation), MainViewModel, UI state
+├── data/        local (Room), model, prefs, repository
+├── feature/     today, medicines, medicine, history, settings, intro — each Screen + components/
+├── service/     reminders, notifications, boot receiver, widget/
+├── ui/          shared MedTrack components and theme
+└── util/        formatting and parsing
+```
 | CI / Releases | GitHub Actions (`@v5` actions) with optional keystore signing secrets |
 
 ## Installation
@@ -75,7 +93,7 @@ Download the latest APK from the [Releases](https://github.com/aravind9643/medtr
 
 ## Release Signing
 
-Release builds shrink and optimize with R8. Ordinary builds fall back to debug signing; tagged releases fail unless the release key is configured. To sign releases with your own upload keystore, configure these GitHub repository secrets:
+Release builds shrink and optimize with R8. Without a keystore, local release builds are unsigned; tagged releases fail unless the release key is configured. To sign releases with your own upload keystore, configure these GitHub repository secrets:
 
 - `RELEASE_KEYSTORE_BASE64` — base64-encoded `.jks` / `.keystore` file
 - `RELEASE_KEYSTORE_PASSWORD`

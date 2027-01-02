@@ -1,0 +1,1 @@
+A short tour on first launch (replay it from Settings), an app lock with fingerprint, face or screen lock, and a cleaner Settings, details and editor.

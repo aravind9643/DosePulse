@@ -14,8 +14,8 @@ android {
         // This ID must never change: Android would treat it as a different app, and people would lose updates
         // and their data.
         applicationId = "io.aravind9643.medtrack"
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
